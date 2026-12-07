@@ -27,124 +27,127 @@
 /* ════════════════════════════════════════════════════════════════════════════
  * MARKDOWN + MERMAID · BLOQUE PORTABLE
  * ────────────────────────────────────────────────────────────────────────────
- * Esta sección es la misma en portfolio-next y en portfolio-admin: se puede
- * copiar de un repo al otro sin cambios.
+ * Mismos nombres de tokens (`--md-*`) y de clases que la hoja del panel de
+ * administración (Portfolio_Backend, `src/shared/styles/markdown.css`), para que
+ * el CSS y los componentes se puedan sincronizar entre los dos repos.
  *
  * - Todos los colores salen de variables `--md-*`; no hay colores sueltos.
  * - Los valores se resuelven con theme() de Tailwind, así que siguen a la paleta
  *   del proyecto: si cambia `theme.colors`, cambia el markdown.
  * - La variante oscura vive SOLO dentro de la media query del sistema
  *   (Tailwind v3 con darkMode 'media'; la clase `dark` de <html> es inerte).
- * - Clases: .markdown-body, .markdown-table-wrapper, .markdown-surface-dark,
- *   .mermaid-wrapper, .mermaid-diagram, .mermaid-fallback, .mermaid-loading,
- *   .mermaid-zoom-button, .mermaid-fullscreen, .mermaid-toolbar,
- *   .mermaid-toolbar-button, .mermaid-canvas, .mermaid-hint.
- * - Mermaid lee estas mismas variables con getComputedStyle (ver mermaidTheme.ts),
- *   de modo que el SVG nunca lleva colores propios del diagrama.
+ * - Clases: .markdown-body, .markdown-table-wrap, .markdown-mermaid,
+ *   .markdown-surface-dark, .mermaid-wrapper, .mermaid-diagram, .mermaid-fallback,
+ *   .mermaid-loading, .mermaid-expand-btn, .mermaid-fullscreen, .mermaid-toolbar,
+ *   .mermaid-toolbar-btn, .mermaid-fullscreen-canvas, .mermaid-zoom-indicator,
+ *   .mermaid-hint.
+ * - Mermaid lee estas mismas variables con getComputedStyle (ver mermaidTheme.ts).
  * ════════════════════════════════════════════════════════════════════════════ */
 
 /* ── Tokens: tema claro (por defecto) ─────────────────────────────────────── */
 :root {
-  /* Superficies */
+  /* Superficie y texto */
   --md-surface: theme('colors.white');
-  --md-surface-muted: theme('colors.slate.50');
+  --md-text: theme('colors.slate.700');
+  --md-text-muted: theme('colors.slate.600');
+  --md-text-strong: theme('colors.slate.900');
+  --md-heading: theme('colors.slate.900');
 
-  /* Texto */
-  --md-fg: theme('colors.slate.700');
-  --md-fg-strong: theme('colors.slate.900');
-  --md-fg-muted: theme('colors.slate.600');
-
-  /* Enlaces e interacción */
+  /* Enlaces y bordes */
   --md-link: theme('colors.blue.700');
   --md-link-hover: theme('colors.blue.800');
-  --md-focus: theme('colors.blue.600');
-  --md-accent: theme('colors.blue.600');
-
-  /* Bordes separadores (decorativos: hr, subrayados de título, tablas) */
   --md-border: theme('colors.slate.300');
-
-  /* Blockquote */
-  --md-quote-bg: theme('colors.blue.50');
-  --md-quote-border: theme('colors.blue.600');
-  --md-quote-fg: theme('colors.slate.700');
 
   /* Código en línea y bloques de código */
   --md-code-bg: theme('colors.slate.100');
-  --md-code-fg: theme('colors.purple.700');
-  --md-pre-bg: theme('colors.slate.100');
-  --md-pre-fg: theme('colors.slate.800');
-  --md-pre-border: theme('colors.slate.300');
+  --md-code-text: theme('colors.purple.700');
+  --md-code-block-bg: theme('colors.slate.100');
+  --md-code-block-text: theme('colors.slate.800');
 
   /* Tablas */
-  --md-table-border: theme('colors.slate.300');
-  --md-table-head-bg: theme('colors.slate.100');
-  --md-table-head-fg: theme('colors.slate.900');
+  --md-table-header-bg: theme('colors.slate.100');
+  --md-table-header-text: theme('colors.slate.900');
+
+  /* Citas */
+  --md-quote-bg: theme('colors.blue.50');
+  --md-quote-border: theme('colors.blue.600');
+  --md-quote-text: theme('colors.slate.700');
 
   /* Tipografía */
   --md-font-sans: 'Montserrat', system-ui, -apple-system, sans-serif;
   --md-font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
-  /* Mermaid (theme 'base' + themeVariables) */
-  --md-mermaid-bg: transparent;
-  --md-mermaid-font: var(--md-font-sans);
-  --md-mermaid-font-size: 14px;
-  --md-mermaid-text: theme('colors.slate.900');
-  --md-mermaid-title: theme('colors.slate.900');
+  /* Diagramas Mermaid (theme 'base' + themeVariables) */
   --md-mermaid-node-bg: theme('colors.slate.50');
   --md-mermaid-node-border: theme('colors.slate.500');
   --md-mermaid-node-text: theme('colors.slate.900');
   --md-mermaid-line: theme('colors.slate.500');
   --md-mermaid-edge-label-bg: theme('colors.white');
+  --md-mermaid-edge-label-text: theme('colors.slate.700');
   --md-mermaid-cluster-bg: theme('colors.white');
   --md-mermaid-cluster-border: theme('colors.slate.500');
+  --md-mermaid-cluster-text: theme('colors.slate.900');
+  --md-mermaid-title: theme('colors.slate.900');
   --md-mermaid-note-bg: theme('colors.blue.50');
   --md-mermaid-note-border: theme('colors.blue.500');
   --md-mermaid-note-text: theme('colors.slate.900');
+  --md-mermaid-actor-bg: theme('colors.slate.50');
+  --md-mermaid-actor-border: theme('colors.slate.500');
+  --md-mermaid-actor-text: theme('colors.slate.900');
+
+  /* Fallback cuando un diagrama Mermaid no se puede renderizar */
+  --md-fallback-bg: theme('colors.red.50');
+  --md-fallback-border: theme('colors.red.700');
+  --md-fallback-title: theme('colors.red.800');
+  --md-fallback-text: theme('colors.red.900');
 }
 
 /* ── Tokens: tema oscuro (solo por media query del sistema) ───────────────── */
 @media (prefers-color-scheme: dark) {
   :root {
     --md-surface: theme('colors.slate.900');
-    --md-surface-muted: theme('colors.slate.800');
-
-    --md-fg: theme('colors.slate.200');
-    --md-fg-strong: theme('colors.slate.50');
-    --md-fg-muted: theme('colors.slate.400');
+    --md-text: theme('colors.slate.200');
+    --md-text-muted: theme('colors.slate.400');
+    --md-text-strong: theme('colors.slate.50');
+    --md-heading: theme('colors.slate.50');
 
     --md-link: theme('colors.blue.400');
     --md-link-hover: theme('colors.blue.300');
-    --md-focus: theme('colors.blue.400');
-    --md-accent: theme('colors.blue.400');
-
     --md-border: theme('colors.slate.700');
+
+    --md-code-bg: theme('colors.slate.800');
+    --md-code-text: theme('colors.purple.300');
+    --md-code-block-bg: theme('colors.slate.950');
+    --md-code-block-text: theme('colors.slate.100');
+
+    --md-table-header-bg: theme('colors.slate.800');
+    --md-table-header-text: theme('colors.slate.50');
 
     --md-quote-bg: theme('colors.slate.800');
     --md-quote-border: theme('colors.blue.400');
-    --md-quote-fg: theme('colors.slate.200');
+    --md-quote-text: theme('colors.slate.200');
 
-    --md-code-bg: theme('colors.slate.800');
-    --md-code-fg: theme('colors.purple.300');
-    --md-pre-bg: theme('colors.slate.950');
-    --md-pre-fg: theme('colors.slate.100');
-    --md-pre-border: theme('colors.slate.700');
-
-    --md-table-border: theme('colors.slate.700');
-    --md-table-head-bg: theme('colors.slate.800');
-    --md-table-head-fg: theme('colors.slate.50');
-
-    --md-mermaid-text: theme('colors.slate.100');
-    --md-mermaid-title: theme('colors.slate.50');
     --md-mermaid-node-bg: theme('colors.slate.800');
     --md-mermaid-node-border: theme('colors.slate.400');
     --md-mermaid-node-text: theme('colors.slate.100');
     --md-mermaid-line: theme('colors.slate.400');
     --md-mermaid-edge-label-bg: theme('colors.slate.900');
+    --md-mermaid-edge-label-text: theme('colors.slate.200');
     --md-mermaid-cluster-bg: theme('colors.slate.900');
     --md-mermaid-cluster-border: theme('colors.slate.500');
+    --md-mermaid-cluster-text: theme('colors.slate.100');
+    --md-mermaid-title: theme('colors.slate.50');
     --md-mermaid-note-bg: theme('colors.slate.800');
     --md-mermaid-note-border: theme('colors.blue.400');
     --md-mermaid-note-text: theme('colors.slate.100');
+    --md-mermaid-actor-bg: theme('colors.slate.800');
+    --md-mermaid-actor-border: theme('colors.slate.400');
+    --md-mermaid-actor-text: theme('colors.slate.100');
+
+    --md-fallback-bg: theme('colors.red.950');
+    --md-fallback-border: theme('colors.red.400');
+    --md-fallback-title: theme('colors.red.300');
+    --md-fallback-text: theme('colors.red.200');
   }
 }
 
@@ -154,50 +157,53 @@
  */
 .markdown-surface-dark {
   --md-surface: theme('colors.slate.900');
-  --md-surface-muted: theme('colors.slate.800');
-
-  --md-fg: theme('colors.slate.200');
-  --md-fg-strong: theme('colors.slate.50');
-  --md-fg-muted: theme('colors.slate.400');
+  --md-text: theme('colors.slate.200');
+  --md-text-muted: theme('colors.slate.400');
+  --md-text-strong: theme('colors.slate.50');
+  --md-heading: theme('colors.slate.50');
 
   --md-link: theme('colors.blue.400');
   --md-link-hover: theme('colors.blue.300');
-  --md-focus: theme('colors.blue.400');
-  --md-accent: theme('colors.blue.400');
-
   --md-border: theme('colors.slate.700');
+
+  --md-code-bg: theme('colors.slate.800');
+  --md-code-text: theme('colors.purple.300');
+  --md-code-block-bg: theme('colors.slate.950');
+  --md-code-block-text: theme('colors.slate.100');
+
+  --md-table-header-bg: theme('colors.slate.800');
+  --md-table-header-text: theme('colors.slate.50');
 
   --md-quote-bg: theme('colors.slate.800');
   --md-quote-border: theme('colors.blue.400');
-  --md-quote-fg: theme('colors.slate.200');
+  --md-quote-text: theme('colors.slate.200');
 
-  --md-code-bg: theme('colors.slate.800');
-  --md-code-fg: theme('colors.purple.300');
-  --md-pre-bg: theme('colors.slate.950');
-  --md-pre-fg: theme('colors.slate.100');
-  --md-pre-border: theme('colors.slate.700');
-
-  --md-table-border: theme('colors.slate.700');
-  --md-table-head-bg: theme('colors.slate.800');
-  --md-table-head-fg: theme('colors.slate.50');
-
-  --md-mermaid-text: theme('colors.slate.100');
-  --md-mermaid-title: theme('colors.slate.50');
   --md-mermaid-node-bg: theme('colors.slate.800');
   --md-mermaid-node-border: theme('colors.slate.400');
   --md-mermaid-node-text: theme('colors.slate.100');
   --md-mermaid-line: theme('colors.slate.400');
   --md-mermaid-edge-label-bg: theme('colors.slate.900');
+  --md-mermaid-edge-label-text: theme('colors.slate.200');
   --md-mermaid-cluster-bg: theme('colors.slate.900');
   --md-mermaid-cluster-border: theme('colors.slate.500');
+  --md-mermaid-cluster-text: theme('colors.slate.100');
+  --md-mermaid-title: theme('colors.slate.50');
   --md-mermaid-note-bg: theme('colors.slate.800');
   --md-mermaid-note-border: theme('colors.blue.400');
   --md-mermaid-note-text: theme('colors.slate.100');
+  --md-mermaid-actor-bg: theme('colors.slate.800');
+  --md-mermaid-actor-border: theme('colors.slate.400');
+  --md-mermaid-actor-text: theme('colors.slate.100');
+
+  --md-fallback-bg: theme('colors.red.950');
+  --md-fallback-border: theme('colors.red.400');
+  --md-fallback-title: theme('colors.red.300');
+  --md-fallback-text: theme('colors.red.200');
 }
 
-/* ── Markdown ────────────────────────────────────────────────────────────── */
+/* ── Texto ───────────────────────────────────────────────────────────────── */
 .markdown-body {
-  color: var(--md-fg);
+  color: var(--md-text);
   font-family: var(--md-font-sans);
   font-size: 1rem;
   line-height: 1.7;
@@ -212,18 +218,39 @@
   margin-bottom: 0;
 }
 
-/* Titulares */
+.markdown-body p {
+  margin: 0 0 1rem;
+}
+
+.markdown-body strong,
+.markdown-body b {
+  color: var(--md-text-strong);
+  font-weight: 700;
+}
+
+.markdown-body em,
+.markdown-body i {
+  font-style: italic;
+}
+
+.markdown-body del,
+.markdown-body small,
+.markdown-body sub,
+.markdown-body sup {
+  color: var(--md-text-muted);
+}
+
+/* ── Encabezados ─────────────────────────────────────────────────────────── */
 .markdown-body h1,
 .markdown-body h2,
 .markdown-body h3,
 .markdown-body h4,
 .markdown-body h5,
 .markdown-body h6 {
-  color: var(--md-fg-strong);
+  color: var(--md-heading);
   font-weight: 700;
   line-height: 1.3;
-  margin-top: 1.75em;
-  margin-bottom: 0.75em;
+  margin: 1.75em 0 0.75em;
 }
 
 .markdown-body h1 {
@@ -252,37 +279,13 @@
 
 .markdown-body h6 {
   font-size: 0.875rem;
-  color: var(--md-fg-muted);
+  color: var(--md-text-muted);
   text-transform: uppercase;
   letter-spacing: 0.04em;
 }
 
-/* Texto */
-.markdown-body p {
-  margin-bottom: 1rem;
-}
-
-.markdown-body strong,
-.markdown-body b {
-  color: var(--md-fg-strong);
-  font-weight: 700;
-}
-
-.markdown-body em,
-.markdown-body i {
-  font-style: italic;
-}
-
-.markdown-body del {
-  color: var(--md-fg-muted);
-}
-
-.markdown-body small {
-  color: var(--md-fg-muted);
-  font-size: 0.875em;
-}
-
-/* Enlaces: el subrayado nunca desaparece, así el color no es la única pista */
+/* ── Enlaces ─────────────────────────────────────────────────────────────── */
+/* El subrayado nunca desaparece, así el color no es la única pista. */
 .markdown-body a {
   color: var(--md-link);
   font-weight: 500;
@@ -298,15 +301,15 @@
 
 .markdown-body a:focus-visible {
   color: var(--md-link-hover);
-  outline: 2px solid var(--md-focus);
+  outline: 2px solid var(--md-link);
   outline-offset: 2px;
   border-radius: 2px;
 }
 
-/* Listas */
+/* ── Listas y listas de tareas ───────────────────────────────────────────── */
 .markdown-body ul,
 .markdown-body ol {
-  margin-bottom: 1rem;
+  margin: 0 0 1rem;
   padding-left: 1.5rem;
 }
 
@@ -314,46 +317,57 @@
   list-style-type: disc;
 }
 
+.markdown-body ul ul {
+  list-style-type: circle;
+}
+
+.markdown-body ul ul ul {
+  list-style-type: square;
+}
+
 .markdown-body ol {
   list-style-type: decimal;
+}
+
+.markdown-body ol ol {
+  list-style-type: lower-alpha;
 }
 
 .markdown-body li {
   margin: 0.25rem 0;
 }
 
-.markdown-body li > ul,
-.markdown-body li > ol {
-  margin-top: 0.25rem;
-  margin-bottom: 0;
+.markdown-body li::marker {
+  color: var(--md-text-muted);
 }
 
-.markdown-body li::marker {
-  color: var(--md-fg-muted);
+.markdown-body li > ul,
+.markdown-body li > ol {
+  margin: 0.25rem 0 0;
 }
 
 /* Listas de tareas (remark-gfm): la casilla no cuenta como único indicador */
-.markdown-body input[type='checkbox'] {
-  width: 1rem;
-  height: 1rem;
-  margin-right: 0.5rem;
-  vertical-align: -0.15em;
-  accent-color: var(--md-accent);
-}
-
 .markdown-body li:has(> input[type='checkbox']) {
   list-style: none;
   margin-left: -1.25rem;
 }
 
-/* Citas */
+.markdown-body input[type='checkbox'] {
+  accent-color: var(--md-link);
+  width: 1rem;
+  height: 1rem;
+  margin: 0 0.4em 0.15em 0;
+  vertical-align: middle;
+}
+
+/* ── Citas y separadores ─────────────────────────────────────────────────── */
 .markdown-body blockquote {
   margin: 1rem 0;
   padding: 0.75rem 1rem;
   border-left: 4px solid var(--md-quote-border);
   border-radius: 0 0.5rem 0.5rem 0;
   background-color: var(--md-quote-bg);
-  color: var(--md-quote-fg);
+  color: var(--md-quote-text);
   font-style: italic;
 }
 
@@ -361,34 +375,36 @@
   margin-bottom: 0;
 }
 
-/* Separadores */
 .markdown-body hr {
   border: 0;
   border-top: 1px solid var(--md-border);
   margin: 2rem 0;
 }
 
-/* Código en línea */
-.markdown-body code {
+/* ── Código ──────────────────────────────────────────────────────────────── */
+.markdown-body code,
+.markdown-body pre,
+.markdown-body samp {
   font-family: var(--md-font-mono);
+}
+
+.markdown-body :not(pre) > code {
   font-size: 0.875em;
   font-weight: 500;
   padding: 0.15em 0.4em;
   border-radius: 0.375rem;
   background-color: var(--md-code-bg);
-  color: var(--md-code-fg);
+  color: var(--md-code-text);
 }
 
-/* Bloques de código */
 .markdown-body pre {
   margin: 1rem 0;
   padding: 1rem;
-  border: 1px solid var(--md-pre-border);
+  border: 1px solid var(--md-border);
   border-radius: 0.75rem;
-  background-color: var(--md-pre-bg);
-  color: var(--md-pre-fg);
+  background-color: var(--md-code-block-bg);
+  color: var(--md-code-block-text);
   overflow-x: auto;
-  font-family: var(--md-font-mono);
   font-size: 0.875rem;
   line-height: 1.6;
 }
@@ -403,11 +419,11 @@
   font-weight: 400;
 }
 
-/* Tablas */
-.markdown-table-wrapper {
+/* ── Tablas ──────────────────────────────────────────────────────────────── */
+.markdown-body .markdown-table-wrap {
   margin: 1.5rem 0;
   overflow-x: auto;
-  border: 1px solid var(--md-table-border);
+  border: 1px solid var(--md-border);
   border-radius: 0.75rem;
 }
 
@@ -418,35 +434,48 @@
   text-align: left;
 }
 
-.markdown-body th {
+.markdown-body th,
+.markdown-body td {
   padding: 0.75rem 1rem;
-  border-bottom: 1px solid var(--md-table-border);
-  background-color: var(--md-table-head-bg);
-  color: var(--md-table-head-fg);
+  border-bottom: 1px solid var(--md-border);
+  vertical-align: top;
+}
+
+.markdown-body th {
+  background-color: var(--md-table-header-bg);
+  color: var(--md-table-header-text);
   font-weight: 600;
 }
 
 .markdown-body td {
-  padding: 0.75rem 1rem;
-  border-bottom: 1px solid var(--md-table-border);
-  color: var(--md-fg);
+  color: var(--md-text);
 }
 
 .markdown-body tbody tr:last-child td {
   border-bottom: 0;
 }
 
-/* Imágenes */
-.markdown-body img {
+/* ── Imágenes ────────────────────────────────────────────────────────────── */
+.markdown-body img,
+.markdown-body video {
   max-width: 100%;
   height: auto;
   border-radius: 0.5rem;
 }
 
+.markdown-body figcaption {
+  color: var(--md-text-muted);
+  font-size: 0.875rem;
+  text-align: center;
+}
+
 /* ── Mermaid ─────────────────────────────────────────────────────────────── */
+.markdown-body .markdown-mermaid {
+  margin: 1.5rem 0;
+}
+
 .mermaid-wrapper {
   position: relative;
-  margin: 1.5rem 0;
 }
 
 /* Contenedor del SVG: integrado con la superficie de la tarjeta, sin fondo propio */
@@ -465,77 +494,196 @@
 }
 
 .mermaid-diagram:hover {
-  border-color: var(--md-accent);
+  border-color: var(--md-link);
 }
 
 .mermaid-diagram svg {
   max-width: 100%;
   height: auto;
-  font-family: var(--md-mermaid-font);
+  font-family: var(--md-font-sans);
 }
 
-.mermaid-diagram svg text,
-.mermaid-diagram svg tspan {
-  font-family: var(--md-mermaid-font);
+/*
+ * Colores dentro del SVG de Mermaid.
+ *
+ * Mermaid escribe sus propios colores en un <style> interno del SVG, con selectores
+ * `#id ...`, que no se pueden superar por especificidad desde fuera. Por eso:
+ *  - los `themeVariables` (ver mermaidTheme.ts) cubren el color base de cada elemento;
+ *  - las reglas de abajo marcadas con `!important` son las que ganan a ese <style>:
+ *    etiquetas de nodo, de arista y de agrupación, que Mermaid puede pintar como texto
+ *    SVG (`fill`) o como HTML dentro de <foreignObject> (`color`). En el segundo caso el
+ *    texto tiende a heredar el color del contenedor en vez del color del nodo, y queda
+ *    ilegible (texto oscuro sobre la caja del nodo);
+ *  - el resto son valores por defecto para lo que Mermaid no estile.
+ */
+
+/* Etiquetas de nodo */
+.mermaid-diagram .node rect,
+.mermaid-diagram .node polygon,
+.mermaid-diagram .node circle,
+.mermaid-diagram .node ellipse,
+.mermaid-diagram .node path {
+  fill: var(--md-mermaid-node-bg);
+  stroke: var(--md-mermaid-node-border);
 }
 
-/* Red de seguridad para etiquetas HTML: Mermaid 11 puede emitir el texto de algunos nodos
-   dentro de un <foreignObject>, y ese HTML hereda el color del contenedor del markdown
-   (oscuro) en vez del color del tema. Con `htmlLabels: false` (ver mermaidTheme.ts) lo
-   normal es que no aparezcan; si aparecen, se les aplica el token del tema. El `!important`
-   es necesario porque el <style> interno del SVG tiene selectores con id (#id .label). */
+/* Nodos con esquinas redondeadas, al estilo Obsidian (rx/ry son propiedades CSS en SVG2) */
+.mermaid-diagram .node rect,
+.mermaid-diagram .cluster rect,
+.mermaid-diagram .labelBox {
+  rx: 10px;
+  ry: 10px;
+}
+
+.mermaid-diagram .node text,
+.mermaid-diagram .node tspan,
+.mermaid-diagram .nodeLabel,
+.mermaid-diagram .nodeLabel p,
+.mermaid-diagram .nodeLabel span,
+.mermaid-diagram .label text {
+  fill: var(--md-mermaid-node-text);
+  color: var(--md-mermaid-node-text);
+}
+
+.mermaid-diagram .node text,
+.mermaid-diagram .node tspan,
 .mermaid-diagram .nodeLabel,
 .mermaid-diagram .nodeLabel p,
 .mermaid-diagram .nodeLabel span {
+  fill: var(--md-mermaid-node-text) !important;
   color: var(--md-mermaid-node-text) !important;
 }
 
-.mermaid-diagram .cluster-label span,
-.mermaid-diagram .cluster-label p,
-.mermaid-diagram .edgeLabel span,
-.mermaid-diagram .edgeLabel p {
-  color: var(--md-mermaid-text) !important;
-}
-
+/* Etiquetas de arista */
 .mermaid-diagram .edgeLabel,
 .mermaid-diagram .edgeLabel p,
-.mermaid-diagram .labelBkg {
-  background-color: var(--md-mermaid-edge-label-bg) !important;
+.mermaid-diagram .edgeLabel span,
+.mermaid-diagram .edgeLabel text,
+.mermaid-diagram .edgeLabel tspan {
+  color: var(--md-mermaid-edge-label-text) !important;
+  fill: var(--md-mermaid-edge-label-text) !important;
 }
 
-.mermaid-zoom-button {
+/* El fondo de la etiqueta de arista se deja opaco para que la línea no cruce por detrás
+   del texto (Mermaid lo pone al 50 % de opacidad) */
+.mermaid-diagram .edgeLabel rect,
+.mermaid-diagram .labelBkg {
+  fill: var(--md-mermaid-edge-label-bg) !important;
+  stroke: none;
+  opacity: 1 !important;
+}
+
+.mermaid-diagram .edgePath path,
+.mermaid-diagram .flowchart-link,
+.mermaid-diagram .messageLine0,
+.mermaid-diagram .messageLine1 {
+  stroke: var(--md-mermaid-line);
+}
+
+.mermaid-diagram .marker path,
+.mermaid-diagram .arrowheadPath,
+.mermaid-diagram .messageLine0 marker path,
+.mermaid-diagram .messageLine1 marker path {
+  fill: var(--md-mermaid-line);
+  stroke: var(--md-mermaid-line);
+}
+
+/* Agrupaciones (subgrafos) */
+.mermaid-diagram .cluster rect {
+  fill: var(--md-mermaid-cluster-bg);
+  stroke: var(--md-mermaid-cluster-border);
+}
+
+.mermaid-diagram .cluster-label,
+.mermaid-diagram .cluster-label p,
+.mermaid-diagram .cluster-label span,
+.mermaid-diagram .cluster-label text,
+.mermaid-diagram .cluster-label tspan {
+  color: var(--md-mermaid-cluster-text) !important;
+  fill: var(--md-mermaid-cluster-text) !important;
+}
+
+/* Diagramas de secuencia: mensajes, notas, actores y cajas de etiqueta */
+.mermaid-diagram .messageText,
+.mermaid-diagram .messageText tspan,
+.mermaid-diagram .sequenceNumber {
+  fill: var(--md-mermaid-node-text);
+  stroke: none;
+}
+
+.mermaid-diagram .note {
+  fill: var(--md-mermaid-note-bg);
+  stroke: var(--md-mermaid-note-border);
+}
+
+.mermaid-diagram .noteText,
+.mermaid-diagram .noteText tspan {
+  fill: var(--md-mermaid-note-text);
+  stroke: none;
+}
+
+.mermaid-diagram rect.actor {
+  fill: var(--md-mermaid-actor-bg);
+  stroke: var(--md-mermaid-actor-border);
+}
+
+.mermaid-diagram text.actor,
+.mermaid-diagram text.actor tspan,
+.mermaid-diagram .actor tspan {
+  fill: var(--md-mermaid-actor-text);
+  stroke: none;
+}
+
+.mermaid-diagram .labelBox {
+  fill: var(--md-mermaid-note-bg);
+  stroke: var(--md-mermaid-note-border);
+}
+
+.mermaid-diagram .labelText,
+.mermaid-diagram .labelText tspan,
+.mermaid-diagram .loopText,
+.mermaid-diagram .loopText tspan {
+  fill: var(--md-mermaid-note-text);
+  stroke: none;
+}
+
+.mermaid-diagram .titleText,
+.mermaid-diagram .chart-title,
+.mermaid-diagram .diagramTitle,
+.mermaid-diagram .flowchartTitleText {
+  fill: var(--md-mermaid-title);
+}
+
+/* Botón de ampliar y chrome del modo pantalla completa */
+.mermaid-expand-btn {
   position: absolute;
   top: 0.75rem;
   right: 0.75rem;
   z-index: 10;
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: 0.375rem;
   padding: 0.375rem 0.625rem;
   border: 1px solid var(--md-border);
   border-radius: 0.5rem;
-  background-color: var(--md-surface);
-  color: var(--md-fg-strong);
+  background-color: var(--md-code-bg);
+  color: var(--md-text-strong);
   font-size: 0.75rem;
   font-weight: 500;
   cursor: pointer;
   opacity: 0.85;
-  transition: opacity 150ms ease, border-color 150ms ease, background-color 150ms ease;
+  transition: opacity 150ms ease, background-color 150ms ease, border-color 150ms ease;
 }
 
-.mermaid-wrapper:hover .mermaid-zoom-button,
-.mermaid-zoom-button:focus-visible {
+.mermaid-expand-btn:hover,
+.mermaid-expand-btn:focus-visible {
   opacity: 1;
+  border-color: var(--md-link);
+  background-color: var(--md-mermaid-node-bg);
 }
 
-.mermaid-zoom-button:hover,
-.mermaid-zoom-button:focus-visible {
-  border-color: var(--md-accent);
-  background-color: var(--md-surface-muted);
-}
-
-.mermaid-zoom-button:focus-visible {
-  outline: 2px solid var(--md-focus);
+.mermaid-expand-btn:focus-visible {
+  outline: 2px solid var(--md-link);
   outline-offset: 2px;
 }
 
@@ -548,15 +696,15 @@
   padding: 2rem;
   border: 1px solid var(--md-border);
   border-radius: 1rem;
-  background-color: var(--md-surface-muted);
-  color: var(--md-fg-muted);
+  background-color: var(--md-surface);
+  color: var(--md-text-muted);
   font-size: 0.875rem;
 }
 
 .mermaid-spinner {
   width: 1.25rem;
   height: 1.25rem;
-  border: 2px solid var(--md-accent);
+  border: 2px solid var(--md-link);
   border-top-color: transparent;
   border-radius: 9999px;
   animation: mermaid-spin 0.8s linear infinite;
@@ -568,30 +716,39 @@
   }
 }
 
-/* Fallback cuando el diagrama no parsea: aviso + el propio código fuente */
+/* Fallback legible: aviso + código fuente del diagrama */
 .mermaid-fallback {
   margin: 1.5rem 0;
   padding: 1rem;
-  border: 1px solid var(--md-border);
-  border-radius: 1rem;
-  background-color: var(--md-surface-muted);
-  color: var(--md-fg);
+  border: 1px solid var(--md-fallback-border);
+  border-radius: 0.75rem;
+  background-color: var(--md-fallback-bg);
+  color: var(--md-fallback-text);
   font-size: 0.875rem;
+  overflow-x: auto;
 }
 
 .mermaid-fallback-title {
-  margin-bottom: 0.5rem;
-  color: var(--md-fg-strong);
+  margin: 0 0 0.5rem;
+  color: var(--md-fallback-title);
   font-weight: 700;
+}
+
+.mermaid-fallback-message {
+  margin: 0 0 0.75rem;
+  font-family: var(--md-font-mono);
+  font-size: 0.75rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
 .mermaid-fallback-code {
   margin: 0;
   padding: 0.75rem 1rem;
-  border: 1px solid var(--md-pre-border);
+  border: 1px solid var(--md-border);
   border-radius: 0.5rem;
-  background-color: var(--md-pre-bg);
-  color: var(--md-pre-fg);
+  background-color: var(--md-code-block-bg);
+  color: var(--md-code-block-text);
   font-family: var(--md-font-mono);
   font-size: 0.8125rem;
   line-height: 1.6;
@@ -599,22 +756,18 @@
   overflow-wrap: anywhere;
 }
 
-.mermaid-fallback-detail {
-  margin-top: 0.5rem;
-  color: var(--md-fg-muted);
-  font-size: 0.75rem;
-  overflow-wrap: anywhere;
-}
-
-/* Pantalla completa */
+/* Pantalla completa: el overlay usa los mismos tokens que el bloque en línea, así que el
+   diagrama mantiene el mismo fondo y los mismos colores. */
 .mermaid-fullscreen {
   position: fixed;
   inset: 0;
   z-index: 99999;
   display: flex;
   flex-direction: column;
+  width: 100vw;
+  height: 100vh;
   background-color: var(--md-surface);
-  color: var(--md-fg);
+  color: var(--md-text);
   user-select: none;
 }
 
@@ -635,37 +788,38 @@
   gap: 0.5rem;
 }
 
-.mermaid-toolbar-button {
+.mermaid-toolbar-btn {
   padding: 0.375rem 0.875rem;
   border: 1px solid var(--md-border);
   border-radius: 0.5rem;
-  background-color: var(--md-surface-muted);
-  color: var(--md-fg-strong);
+  background-color: var(--md-code-bg);
+  color: var(--md-text-strong);
   font-size: 0.875rem;
   font-weight: 600;
   cursor: pointer;
   transition: border-color 150ms ease, background-color 150ms ease;
 }
 
-.mermaid-toolbar-button:hover,
-.mermaid-toolbar-button:focus-visible {
-  border-color: var(--md-accent);
+.mermaid-toolbar-btn:hover,
+.mermaid-toolbar-btn:focus-visible {
+  border-color: var(--md-link);
+  background-color: var(--md-mermaid-node-bg);
 }
 
-.mermaid-toolbar-button:focus-visible {
-  outline: 2px solid var(--md-focus);
+.mermaid-toolbar-btn:focus-visible {
+  outline: 2px solid var(--md-link);
   outline-offset: 2px;
 }
 
 .mermaid-zoom-indicator {
   margin-left: 0.75rem;
-  color: var(--md-fg-muted);
+  color: var(--md-link);
   font-family: var(--md-font-mono);
   font-size: 0.75rem;
   font-weight: 600;
 }
 
-.mermaid-canvas {
+.mermaid-fullscreen-canvas {
   position: relative;
   flex: 1 1 auto;
   width: 100%;
@@ -675,31 +829,21 @@
   cursor: grab;
 }
 
-.mermaid-canvas:active {
+.mermaid-fullscreen-canvas:active {
   cursor: grabbing;
 }
 
-.mermaid-canvas-content {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  height: 100%;
-  padding: 2rem;
-}
-
-.mermaid-canvas-content svg {
+.mermaid-fullscreen-canvas svg {
   max-width: none;
   height: auto;
-  font-family: var(--md-mermaid-font);
 }
 
 .mermaid-hint {
   flex-shrink: 0;
   padding: 0.5rem;
   border-top: 1px solid var(--md-border);
-  background-color: var(--md-surface-muted);
-  color: var(--md-fg-muted);
+  background-color: var(--md-surface);
+  color: var(--md-text-muted);
   font-size: 0.75rem;
   text-align: center;
 }

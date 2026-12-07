@@ -71,8 +71,43 @@ function compareSpecificity(a: [number, number, number], b: [number, number, num
   return 0;
 }
 
+/**
+ * Sustituye `var(--token)` por el valor del token cuando se conoce.
+ * @param value - Valor CSS de la declaración
+ * @param variables - Tokens CSS (`--md-*`) del tema
+ */
+export function resolveVariables(value: string, variables: Record<string, string> = {}): string {
+  return value.replace(/var\((--[\w-]+)\)/g, (match, name: string) => variables[name] ?? match);
+}
+
+/**
+ * Reglas de la hoja del sitio que pintan un SVG de Mermaid (las de `.mermaid-diagram`).
+ * @param css - Hoja compilada (globals.css con Tailwind)
+ */
+export function siteRules(css: string): SvgRule[] {
+  return parseSvgStyles(css).filter((rule) => rule.selector.includes('.mermaid-diagram'));
+}
+
+/**
+ * Concatena reglas conservando el orden de las hojas: las listas posteriores ganan
+ * a las anteriores cuando la especificidad es la misma.
+ */
+export function mergeRules(...lists: SvgRule[][]): SvgRule[] {
+  let offset = 0;
+  return lists.flatMap((list) => {
+    const shifted = list.map((rule) => ({ ...rule, order: rule.order + offset }));
+    offset += list.length;
+    return shifted;
+  });
+}
+
 /** Todas las declaraciones de una propiedad que aplican a un elemento (ganadora al final). */
-function ownDeclarations(element: Element, property: string, rules: SvgRule[]) {
+function ownDeclarations(
+  element: Element,
+  property: string,
+  rules: SvgRule[],
+  variables: Record<string, string>
+) {
   const matches: { value: string; important: boolean; specificity: [number, number, number]; order: number }[] = [];
 
   for (const rule of rules) {
@@ -83,13 +118,23 @@ function ownDeclarations(element: Element, property: string, rules: SvgRule[]) {
     } catch {
       continue;
     }
-    matches.push({ ...declaration, specificity: rule.specificity, order: rule.order });
+    matches.push({
+      ...declaration,
+      value: resolveVariables(declaration.value, variables),
+      specificity: rule.specificity,
+      order: rule.order,
+    });
   }
 
   const inline = (element as HTMLElement).style?.getPropertyValue?.(property);
   if (inline) {
     const priority = (element as HTMLElement).style.getPropertyPriority(property) === 'important';
-    matches.push({ value: inline.trim(), important: priority, specificity: [1000, 0, 0], order: Number.MAX_SAFE_INTEGER });
+    matches.push({
+      value: resolveVariables(inline.trim(), variables),
+      important: priority,
+      specificity: [1000, 0, 0],
+      order: Number.MAX_SAFE_INTEGER,
+    });
   }
 
   matches.sort((a, b) => {
@@ -104,19 +149,20 @@ function ownDeclarations(element: Element, property: string, rules: SvgRule[]) {
  * Valor efectivo de una propiedad CSS/SVG para un elemento, con herencia.
  * @param element - Elemento del SVG
  * @param property - Propiedad (`fill`, `stroke`, `opacity`…)
- * @param rules - Reglas extraídas con `parseSvgStyles`
- * @param options - `inherit`: subir a los ancestros si no hay declaración propia (por defecto true)
+ * @param rules - Reglas extraídas con `parseSvgStyles` (y `siteRules` si las hay)
+ * @param options - `inherit`: subir a los ancestros si no hay declaración propia (por defecto true);
+ *                  `variables`: tokens CSS para resolver `var(--md-*)`
  */
 export function resolveSvgStyle(
   element: Element,
   property: string,
   rules: SvgRule[],
-  options: { inherit?: boolean } = {}
+  options: { inherit?: boolean; variables?: Record<string, string> } = {}
 ): string | undefined {
-  const { inherit = true } = options;
+  const { inherit = true, variables = {} } = options;
 
   for (let node: Element | null = element; node; node = inherit ? node.parentElement : null) {
-    const declarations = ownDeclarations(node, property, rules);
+    const declarations = ownDeclarations(node, property, rules, variables);
     if (declarations.length) return declarations[declarations.length - 1].value;
 
     // Los atributos de presentación (fill="…") tienen menos peso que cualquier regla CSS.

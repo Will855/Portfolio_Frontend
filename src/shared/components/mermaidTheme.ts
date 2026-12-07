@@ -10,58 +10,52 @@ import type { MermaidConfig } from 'mermaid';
  * el diagrama, de modo que superficies como `.markdown-surface-dark` también aplican.
  */
 
-/** Variable CSS → themeVariable de Mermaid. */
+/** Variable CSS → themeVariable de Mermaid (mismos nombres de token que en el panel). */
 export const MERMAID_TOKEN_MAP = {
-  background: '--md-mermaid-bg',
-  fontFamily: '--md-mermaid-font',
-  fontSize: '--md-mermaid-font-size',
-
-  // Texto y líneas
-  textColor: '--md-mermaid-text',
-  titleColor: '--md-mermaid-title',
-  lineColor: '--md-mermaid-line',
-  defaultLinkColor: '--md-mermaid-line',
-
-  // Nodos (flowchart, state, class…)
+  // Nodos (flowchart, state, class, ER…)
   primaryColor: '--md-mermaid-node-bg',
   primaryTextColor: '--md-mermaid-node-text',
   primaryBorderColor: '--md-mermaid-node-border',
   mainBkg: '--md-mermaid-node-bg',
   nodeBorder: '--md-mermaid-node-border',
   nodeTextColor: '--md-mermaid-node-text',
-  stateBkg: '--md-mermaid-node-bg',
-  stateTextColor: '--md-mermaid-node-text',
-  labelColor: '--md-mermaid-node-text',
-  classText: '--md-mermaid-node-text',
-  transitionColor: '--md-mermaid-line',
-  transitionLabelColor: '--md-mermaid-text',
+  textColor: '--md-mermaid-node-text',
 
   // Agrupaciones (subgrafos)
   secondaryColor: '--md-mermaid-cluster-bg',
-  tertiaryColor: '--md-mermaid-cluster-bg',
+  secondaryTextColor: '--md-mermaid-cluster-text',
+  secondaryBorderColor: '--md-mermaid-cluster-border',
   clusterBkg: '--md-mermaid-cluster-bg',
   clusterBorder: '--md-mermaid-cluster-border',
-  altBackground: '--md-mermaid-cluster-bg',
 
-  // Etiquetas de arista
+  // Notas y cajas de etiqueta
+  tertiaryColor: '--md-mermaid-note-bg',
+  tertiaryTextColor: '--md-mermaid-note-text',
+  tertiaryBorderColor: '--md-mermaid-note-border',
+  noteBkgColor: '--md-mermaid-note-bg',
+  noteTextColor: '--md-mermaid-note-text',
+  noteBorderColor: '--md-mermaid-note-border',
+  labelBoxBkgColor: '--md-mermaid-note-bg',
+  labelBoxBorderColor: '--md-mermaid-note-border',
+  labelTextColor: '--md-mermaid-note-text',
+
+  // Aristas y etiquetas de arista
+  lineColor: '--md-mermaid-line',
+  defaultLinkColor: '--md-mermaid-line',
   edgeLabelBackground: '--md-mermaid-edge-label-bg',
+  edgeLabelTextColor: '--md-mermaid-edge-label-text',
 
   // Diagramas de secuencia
-  actorBkg: '--md-mermaid-node-bg',
-  actorBorder: '--md-mermaid-node-border',
-  actorTextColor: '--md-mermaid-node-text',
+  actorBkg: '--md-mermaid-actor-bg',
+  actorBorder: '--md-mermaid-actor-border',
+  actorTextColor: '--md-mermaid-actor-text',
   actorLineColor: '--md-mermaid-line',
   signalColor: '--md-mermaid-line',
-  signalTextColor: '--md-mermaid-text',
-  labelBoxBkgColor: '--md-mermaid-node-bg',
-  labelBoxBorderColor: '--md-mermaid-node-border',
-  labelTextColor: '--md-mermaid-node-text',
-  activationBkgColor: '--md-mermaid-node-bg',
-  activationBorderColor: '--md-mermaid-node-border',
-  sequenceNumberColor: '--md-mermaid-text',
-  noteBkgColor: '--md-mermaid-note-bg',
-  noteBorderColor: '--md-mermaid-note-border',
-  noteTextColor: '--md-mermaid-note-text',
+  signalTextColor: '--md-mermaid-node-text',
+  sequenceNumberColor: '--md-mermaid-node-text',
+
+  titleColor: '--md-mermaid-title',
+  fontFamily: '--md-font-sans',
 } as const satisfies Record<string, string>;
 
 export type MermaidTokenMap = typeof MERMAID_TOKEN_MAP;
@@ -113,6 +107,8 @@ export function buildMermaidConfig(
     // 'base' no impone colores: todos salen de themeVariables.
     theme: 'base',
     themeVariables: {
+      background: 'transparent',
+      fontSize: '14px',
       ...themeVariables,
       darkMode: colorScheme === 'dark',
     },

@@ -33,7 +33,7 @@ const ZoomIndicator: React.FC = () => {
 
 const LoadingState: React.FC<{ label: string }> = ({ label }) => (
   <div className="mermaid-loading" role="status" aria-live="polite">
-    <span className="mermaid-spinner" aria-hidden="true" />
+    <div className="mermaid-spinner" aria-hidden="true" />
     <span>{label}</span>
   </div>
 );
@@ -120,7 +120,7 @@ const MermaidBlock: React.FC<MermaidBlockProps> = ({ code }) => {
   const fullscreen =
     isFullscreen && typeof document !== 'undefined'
       ? createPortal(
-        <div className="mermaid-fullscreen">
+        <div className="markdown-body mermaid-fullscreen">
           <TransformWrapper
             initialScale={getInitialFitScale()}
             minScale={0.15}
@@ -140,7 +140,7 @@ const MermaidBlock: React.FC<MermaidBlockProps> = ({ code }) => {
                     <button
                       type="button"
                       onClick={() => zoomIn(0.15)}
-                      className="mermaid-toolbar-button"
+                      className="mermaid-toolbar-btn"
                       title="Acercar"
                       aria-label="Acercar"
                     >
@@ -149,7 +149,7 @@ const MermaidBlock: React.FC<MermaidBlockProps> = ({ code }) => {
                     <button
                       type="button"
                       onClick={() => zoomOut(0.15)}
-                      className="mermaid-toolbar-button"
+                      className="mermaid-toolbar-btn"
                       title="Alejar"
                       aria-label="Alejar"
                     >
@@ -158,7 +158,7 @@ const MermaidBlock: React.FC<MermaidBlockProps> = ({ code }) => {
                     <button
                       type="button"
                       onClick={() => resetTransform()}
-                      className="mermaid-toolbar-button"
+                      className="mermaid-toolbar-btn"
                       title="Ajustar diagrama al tamaño inicial"
                     >
                       Ajustar
@@ -169,21 +169,22 @@ const MermaidBlock: React.FC<MermaidBlockProps> = ({ code }) => {
                   <button
                     type="button"
                     onClick={() => setIsFullscreen(false)}
-                    className="mermaid-toolbar-button"
+                    className="mermaid-toolbar-btn"
                   >
                     Cerrar (Esc)
                   </button>
                 </div>
 
                 {/* Viewport Canvas interactivo */}
-                <div className="mermaid-canvas">
+                <div className="mermaid-fullscreen-canvas">
                   <TransformComponent
                     wrapperStyle={{ width: "100%", height: "100%" }}
                     contentStyle={{ width: "100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "center" }}
                   >
                     {svgContent ? (
                       <div
-                        className="mermaid-canvas-content"
+                        className="mermaid-diagram"
+                        style={{ border: 0, padding: '2rem', cursor: 'grab' }}
                         dangerouslySetInnerHTML={{ __html: svgContent }}
                       />
                     ) : (
@@ -215,7 +216,7 @@ const MermaidBlock: React.FC<MermaidBlockProps> = ({ code }) => {
             type="button"
             onClick={() => setIsFullscreen(true)}
             title="Ampliar diagrama"
-            className="mermaid-zoom-button"
+            className="mermaid-expand-btn"
           >
             <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
               <path strokeLinecap="round" strokeLinejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
@@ -228,10 +229,10 @@ const MermaidBlock: React.FC<MermaidBlockProps> = ({ code }) => {
         {error ? (
           <div className="mermaid-fallback" role="note">
             <p className="mermaid-fallback-title">No se pudo renderizar el diagrama Mermaid.</p>
+            <p className="mermaid-fallback-message">{error}</p>
             <pre className="mermaid-fallback-code">
               <code>{code}</code>
             </pre>
-            <p className="mermaid-fallback-detail">{error}</p>
           </div>
         ) : !svgContent ? (
           <LoadingState label="Generando diagrama..." />

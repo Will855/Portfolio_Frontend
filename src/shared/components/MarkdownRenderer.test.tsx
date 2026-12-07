@@ -13,7 +13,7 @@ import { act, render, screen, waitFor } from '@testing-library/react';
 import { MarkdownRenderer } from './MarkdownRenderer';
 import { applyTokens, loadMarkdownTokens, type TokenSet } from '../test-utils/markdownTokens';
 import { findContrastIssues } from '../test-utils/diagramLegibility';
-import { resolveSvgStyle, svgRules } from '../test-utils/svgStyle';
+import { mergeRules, resolveSvgStyle, siteRules, svgRules, type SvgRule } from '../test-utils/svgStyle';
 import type { MermaidApi } from '../test-utils/mermaidUmd';
 
 // jest.setup.ts sustituye react-markdown, remark-gfm y mermaid por dobles: aquí se usan los reales.
@@ -97,6 +97,8 @@ function setColorScheme(dark: boolean) {
 let tokens: { light: TokenSet; dark: TokenSet };
 let mermaid: MermaidApi;
 let initializeSpy: jest.SpyInstance;
+// Reglas de la hoja del sitio que pintan el SVG (las `!important` ganan al <style> de Mermaid).
+let cssRules: SvgRule[];
 
 const useTheme = (theme: 'light' | 'dark') => {
   prefersDark = theme === 'dark';
@@ -105,25 +107,28 @@ const useTheme = (theme: 'light' | 'dark') => {
 
 const getDiagramSvg = (container: HTMLElement) => container.querySelector('.mermaid-diagram svg');
 
-const resolvedFill = (svg: Element, selector: string) => {
+const resolvedFill = (svg: Element, selector: string, theme: 'light' | 'dark') => {
   const element = svg.querySelector(selector);
-  return element ? resolveSvgStyle(element, 'fill', svgRules(svg)) : undefined;
+  if (!element) return undefined;
+  return resolveSvgStyle(element, 'fill', mergeRules(cssRules, svgRules(svg)), { variables: tokens[theme] });
 };
 
 const expectLegibleDiagram = (svg: Element, theme: 'light' | 'dark') => {
   const surface = tokens[theme]['--md-surface'];
-  const issues = findContrastIssues(svg, surface);
+  const issues = findContrastIssues(svg, surface, { siteRules: cssRules, variables: tokens[theme] });
   expect(
     issues.map((issue) => `${issue.kind} "${issue.label}": ${issue.foreground} sobre ${issue.background} = ${issue.ratio.toFixed(2)}:1 (mínimo ${issue.minimum}:1)`)
   ).toEqual([]);
   // El texto de los nodos y de las aristas se pinta con los tokens del sitio, no con colores de Mermaid.
-  expect(resolvedFill(svg, 'g.node text')).toBe(tokens[theme]['--md-mermaid-node-text']);
-  // Mermaid pinta las etiquetas de nodo y de arista con `textColor`.
-  expect(resolvedFill(svg, 'g.edgeLabel text')).toBe(tokens[theme]['--md-mermaid-text']);
+  expect(resolvedFill(svg, 'g.node text', theme)).toBe(tokens[theme]['--md-mermaid-node-text']);
+  expect(resolvedFill(svg, 'g.edgeLabel text', theme)).toBe(tokens[theme]['--md-mermaid-edge-label-text']);
+  expect(resolvedFill(svg, 'g.cluster-label text', theme)).toBe(tokens[theme]['--md-mermaid-cluster-text']);
 };
 
 beforeAll(async () => {
-  tokens = await loadMarkdownTokens();
+  const markdownTokens = await loadMarkdownTokens();
+  tokens = { light: markdownTokens.light, dark: markdownTokens.dark };
+  cssRules = siteRules(markdownTokens.css);
   // eslint-disable-next-line @typescript-eslint/no-require-imports
   mermaid = require('mermaid').default as MermaidApi;
   initializeSpy = jest.spyOn(mermaid, 'initialize');
@@ -149,7 +154,7 @@ describe('MarkdownRenderer', () => {
     expect(link).toHaveAttribute('href', 'https://example.com');
     expect(link).toHaveAttribute('target', '_blank');
     expect(link).toHaveAttribute('rel', 'noopener noreferrer');
-    expect(container.querySelector('.markdown-table-wrapper table')).toBeInTheDocument();
+    expect(container.querySelector('.markdown-table-wrap table')).toBeInTheDocument();
     expect(screen.getByRole('columnheader', { name: 'Capa' })).toBeInTheDocument();
     expect(screen.getByRole('cell', { name: 'Go' })).toBeInTheDocument();
     expect(container.querySelector('.markdown-body code')).toHaveTextContent('código en línea');
@@ -192,7 +197,7 @@ describe('MarkdownRenderer', () => {
       nodeBorder: tokens.light['--md-mermaid-node-border'],
       lineColor: tokens.light['--md-mermaid-line'],
       edgeLabelBackground: tokens.light['--md-mermaid-edge-label-bg'],
-      fontFamily: tokens.light['--md-mermaid-font'],
+      fontFamily: tokens.light['--md-font-sans'],
       darkMode: false,
     });
   });
@@ -232,7 +237,7 @@ describe('MarkdownRenderer', () => {
     });
 
     expect(svg.textContent).toContain('Sin cobertura');
-    expect(findContrastIssues(svg, tokens.light['--md-surface'])).toEqual([]);
+    expect(findContrastIssues(svg, tokens.light['--md-surface'], { siteRules: cssRules, variables: tokens.light })).toEqual([]);
   });
 
   it('re-renderiza el diagrama al cambiar de tema, sin recargar', async () => {
@@ -243,7 +248,7 @@ describe('MarkdownRenderer', () => {
       expect(element).toBeInTheDocument();
       return element!;
     });
-    expect(resolvedFill(lightSvg, 'g.node > rect')).toBe(tokens.light['--md-mermaid-node-bg']);
+    expect(resolvedFill(lightSvg, 'g.node > rect', 'light')).toBe(tokens.light['--md-mermaid-node-bg']);
 
     useTheme('dark');
     setColorScheme(true);
@@ -251,12 +256,12 @@ describe('MarkdownRenderer', () => {
     const darkSvg = await waitFor(() => {
       const element = getDiagramSvg(container);
       expect(element).toBeInTheDocument();
-      expect(resolvedFill(element!, 'g.node > rect')).toBe(tokens.dark['--md-mermaid-node-bg']);
+      expect(resolvedFill(element!, 'g.node > rect', 'dark')).toBe(tokens.dark['--md-mermaid-node-bg']);
       return element!;
     });
 
     expect(darkSvg).not.toBe(lightSvg);
-    expect(resolvedFill(darkSvg, 'g.node text')).toBe(tokens.dark['--md-mermaid-node-text']);
+    expect(resolvedFill(darkSvg, 'g.node text', 'dark')).toBe(tokens.dark['--md-mermaid-node-text']);
     expectLegibleDiagram(darkSvg, 'dark');
     expect(initializeSpy.mock.calls[initializeSpy.mock.calls.length - 1][0].themeVariables.darkMode).toBe(true);
   });

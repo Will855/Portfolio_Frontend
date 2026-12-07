@@ -28,7 +28,7 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({ markdown, cl
 
             // If the code block is a mermaid diagram, avoid wrapping it in a <pre> element
             if (/language-mermaid/.test(childClass)) {
-              return <>{children}</>;
+              return <div className="markdown-mermaid">{children}</div>;
             }
 
             return <pre {...rest}>{children}</pre>;
@@ -44,7 +44,7 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({ markdown, cl
                 <Suspense
                   fallback={
                     <div className="mermaid-loading" role="status">
-                      <span className="mermaid-spinner" aria-hidden="true" />
+                      <div className="mermaid-spinner" aria-hidden="true" />
                       <span>Cargando motor de diagramas...</span>
                     </div>
                   }
@@ -71,7 +71,7 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({ markdown, cl
             <a target="_blank" rel="noopener noreferrer" {...props} />
           ),
           table: ({ node: _node, ...props }) => (
-            <div className="markdown-table-wrapper">
+            <div className="markdown-table-wrap">
               <table {...props} />
             </div>
           ),

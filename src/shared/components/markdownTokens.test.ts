@@ -11,35 +11,37 @@ import { loadMarkdownTokens, type TokenSet } from '../test-utils/markdownTokens'
 
 /** Pares texto/fondo: mínimo 4.5:1 (texto normal). */
 const TEXT_PAIRS: [label: string, foreground: string, background: string][] = [
-  ['texto normal sobre la superficie', '--md-fg', '--md-surface'],
-  ['texto normal sobre superficie secundaria', '--md-fg', '--md-surface-muted'],
-  ['énfasis (strong) sobre la superficie', '--md-fg-strong', '--md-surface'],
-  ['texto secundario sobre la superficie', '--md-fg-muted', '--md-surface'],
-  ['texto secundario sobre superficie secundaria', '--md-fg-muted', '--md-surface-muted'],
+  ['texto normal sobre la superficie', '--md-text', '--md-surface'],
+  ['énfasis (strong) sobre la superficie', '--md-text-strong', '--md-surface'],
+  ['texto secundario sobre la superficie', '--md-text-muted', '--md-surface'],
+  ['titulares sobre la superficie', '--md-heading', '--md-surface'],
   ['enlace sobre la superficie', '--md-link', '--md-surface'],
   ['enlace en hover/focus sobre la superficie', '--md-link-hover', '--md-surface'],
-  ['blockquote sobre su fondo', '--md-quote-fg', '--md-quote-bg'],
-  ['código en línea sobre su fondo', '--md-code-fg', '--md-code-bg'],
-  ['bloque de código sobre su fondo', '--md-pre-fg', '--md-pre-bg'],
-  ['cabecera de tabla sobre su fondo', '--md-table-head-fg', '--md-table-head-bg'],
-  ['mermaid: texto del diagrama sobre la superficie', '--md-mermaid-text', '--md-surface'],
+  ['blockquote sobre su fondo', '--md-quote-text', '--md-quote-bg'],
+  ['código en línea sobre su fondo', '--md-code-text', '--md-code-bg'],
+  ['bloque de código sobre su fondo', '--md-code-block-text', '--md-code-block-bg'],
+  ['cabecera de tabla sobre su fondo', '--md-table-header-text', '--md-table-header-bg'],
+  ['mermaid: texto del diagrama sobre la superficie', '--md-mermaid-node-text', '--md-surface'],
   ['mermaid: título sobre la superficie', '--md-mermaid-title', '--md-surface'],
   ['mermaid: etiqueta de nodo sobre el nodo', '--md-mermaid-node-text', '--md-mermaid-node-bg'],
-  ['mermaid: etiqueta de arista sobre su fondo', '--md-mermaid-text', '--md-mermaid-edge-label-bg'],
-  ['mermaid: etiqueta de arista sobre la superficie', '--md-mermaid-text', '--md-surface'],
-  ['mermaid: texto de agrupación sobre la agrupación', '--md-mermaid-text', '--md-mermaid-cluster-bg'],
+  ['mermaid: etiqueta de arista sobre su fondo', '--md-mermaid-edge-label-text', '--md-mermaid-edge-label-bg'],
+  ['mermaid: etiqueta de arista sobre la superficie', '--md-mermaid-edge-label-text', '--md-surface'],
+  ['mermaid: etiqueta de agrupación sobre la agrupación', '--md-mermaid-cluster-text', '--md-mermaid-cluster-bg'],
   ['mermaid: nota sobre su fondo', '--md-mermaid-note-text', '--md-mermaid-note-bg'],
+  ['mermaid: actor sobre su caja', '--md-mermaid-actor-text', '--md-mermaid-actor-bg'],
+  ['fallback: texto sobre su fondo', '--md-fallback-text', '--md-fallback-bg'],
+  ['fallback: título sobre su fondo', '--md-fallback-title', '--md-fallback-bg'],
 ];
 
 /** Pares no textuales con significado: mínimo 3:1 (WCAG 1.4.11). */
 const NON_TEXT_PAIRS: [label: string, foreground: string, background: string][] = [
-  ['anillo de foco sobre la superficie', '--md-focus', '--md-surface'],
-  ['acento (casillas de tareas) sobre la superficie', '--md-accent', '--md-surface'],
   ['barra de blockquote sobre la superficie', '--md-quote-border', '--md-surface'],
   ['mermaid: línea de arista sobre la superficie', '--md-mermaid-line', '--md-surface'],
   ['mermaid: borde de nodo sobre la superficie', '--md-mermaid-node-border', '--md-surface'],
   ['mermaid: borde de agrupación sobre la superficie', '--md-mermaid-cluster-border', '--md-surface'],
   ['mermaid: borde de nota sobre la superficie', '--md-mermaid-note-border', '--md-surface'],
+  ['mermaid: borde de actor sobre la superficie', '--md-mermaid-actor-border', '--md-surface'],
+  ['fallback: borde sobre su fondo', '--md-fallback-border', '--md-fallback-bg'],
 ];
 
 let light: TokenSet;
@@ -90,28 +92,42 @@ describe('Tokens de markdown', () => {
     expect(surfaceDark).toEqual(dark);
   });
 
-  it('las etiquetas HTML de mermaid (foreignObject) fuerzan el color del tema con !important', () => {
+  it('el tema oscuro cambia de verdad la paleta (no es el claro con otro nombre)', () => {
+    expect(dark['--md-text']).not.toBe(light['--md-text']);
+    expect(dark['--md-surface']).not.toBe(light['--md-surface']);
+  });
+
+  it('las etiquetas de Mermaid (texto SVG y HTML) se pintan con los tokens del tema', () => {
     const root = postcss.parse(css);
-    const declarations: Record<string, { value: string; important: boolean }> = {};
+    // selector → declaraciones `!important` (son las que ganan al <style> interno del SVG)
+    const important = new Map<string, Map<string, string>>();
     root.walkRules((rule) => {
       if (!rule.selector.includes('.mermaid-diagram')) return;
-      if (!/\.nodeLabel|\.edgeLabel|\.cluster-label|\.labelBkg/.test(rule.selector)) return;
       rule.walkDecls((decl) => {
-        declarations[`${decl.prop}|${rule.selector.includes('.nodeLabel') ? 'node' : 'other'}`] = {
-          value: decl.value,
-          important: decl.important,
-        };
+        if (!decl.important) return;
+        for (const selector of rule.selector.split(',')) {
+          const key = selector.trim();
+          if (!important.has(key)) important.set(key, new Map());
+          important.get(key)!.set(decl.prop, decl.value);
+        }
       });
     });
 
-    // Texto de nodo → token de texto de nodo; etiquetas de arista y de grupo → texto general.
-    expect(declarations['color|node']).toEqual({ value: 'var(--md-mermaid-node-text)', important: true });
-    expect(declarations['color|other']).toEqual({ value: 'var(--md-mermaid-text)', important: true });
-    expect(declarations['background-color|other']).toEqual({ value: 'var(--md-mermaid-edge-label-bg)', important: true });
-  });
+    // Valores distintos de una propiedad entre los selectores que contienen la cadena dada.
+    const values = (selectorPart: string, property: string) => [
+      ...new Set(
+        [...important.entries()]
+          .filter(([selector]) => selector.includes(selectorPart))
+          .map(([, declarations]) => declarations.get(property))
+          .filter(Boolean)
+      ),
+    ];
 
-  it('el tema oscuro cambia de verdad la paleta (no es el claro con otro nombre)', () => {
-    expect(dark['--md-fg']).not.toBe(light['--md-fg']);
-    expect(dark['--md-surface']).not.toBe(light['--md-surface']);
+    expect(values('.nodeLabel', 'color')).toEqual(['var(--md-mermaid-node-text)']);
+    expect(values('.node text', 'fill')).toEqual(['var(--md-mermaid-node-text)']);
+    expect(values('.edgeLabel', 'color')).toEqual(['var(--md-mermaid-edge-label-text)']);
+    expect(values('.edgeLabel', 'fill')).toContain('var(--md-mermaid-edge-label-text)');
+    expect(values('.edgeLabel rect', 'fill')).toEqual(['var(--md-mermaid-edge-label-bg)']);
+    expect(values('.cluster-label', 'color')).toEqual(['var(--md-mermaid-cluster-text)']);
   });
 });
