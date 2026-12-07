@@ -10,11 +10,11 @@ import { MarkdownRenderer } from "../../../shared/components/MarkdownRenderer";
 import { useGithubReadme } from "../hooks/useGithubReadme";
 
 const DynamicContent: React.FC<{ blocks: ProjectContentBlock[] }> = ({ blocks }) => (
-    <div className="bg-gray-50 p-4 sm:p-6 md:p-12 space-y-6">
+    <div className="bg-gray-50 dark:bg-slate-950 p-4 sm:p-6 md:p-12 space-y-6">
         {blocks.map((block) => {
             if (block.type === 'text' && block.content) {
                 return (
-                    <div key={block.id} className="prose max-w-none text-gray-700 leading-relaxed">
+                    <div key={block.id} className="max-w-none leading-relaxed">
                         <MarkdownRenderer markdown={block.content} />
                     </div>
                 );
@@ -30,7 +30,7 @@ const DynamicContent: React.FC<{ blocks: ProjectContentBlock[] }> = ({ blocks })
                             loading="lazy"
                         />
                         {block.caption && (
-                            <figcaption className="text-sm text-gray-500 text-center">{block.caption}</figcaption>
+                            <figcaption className="text-sm text-gray-500 dark:text-gray-400 text-center">{block.caption}</figcaption>
                         )}
                     </figure>
                 );
@@ -58,7 +58,7 @@ const DynamicContent: React.FC<{ blocks: ProjectContentBlock[] }> = ({ blocks })
                             />
                         )}
                         {block.caption && (
-                            <figcaption className="text-sm text-gray-500 text-center">{block.caption}</figcaption>
+                            <figcaption className="text-sm text-gray-500 dark:text-gray-400 text-center">{block.caption}</figcaption>
                         )}
                     </figure>
                 );
@@ -152,12 +152,12 @@ const CardDetails: React.FC = () => {
                 </div>
             </header>
 
-            <div className="bg-slate-300 md:mx-6 pb-12">
+            <div className="bg-slate-300 dark:bg-slate-950 md:mx-6 pb-12">
                 <div className="max-w-6xl mx-auto space-y-8 px-4 sm:px-6 lg:px-8 pt-8">
                     {/* Caso de Estudio Fixed Narratives */}
-                    <div className="bg-white rounded-3xl shadow-xl overflow-hidden p-6 sm:p-10 space-y-8">
+                    <div className="bg-white dark:bg-slate-900 rounded-3xl shadow-xl overflow-hidden p-6 sm:p-10 space-y-8">
                         {card.img && (
-                            <div className="w-full h-56 sm:h-80 md:h-96 rounded-2xl overflow-hidden bg-slate-100 shadow-md">
+                            <div className="w-full h-56 sm:h-80 md:h-96 rounded-2xl overflow-hidden bg-slate-100 dark:bg-slate-800 shadow-md">
                                 <img
                                     src={card.img}
                                     alt={card.title}
@@ -167,20 +167,20 @@ const CardDetails: React.FC = () => {
                         )}
 
                         <section className="space-y-3">
-                            <h2 className="text-2xl font-bold text-slate-800 border-b pb-2 border-slate-200">
+                            <h2 className="text-2xl font-bold text-slate-800 dark:text-slate-100 border-b pb-2 border-slate-200 dark:border-slate-700">
                                 Descripción
                             </h2>
-                            <p className="text-slate-600 text-base sm:text-lg leading-relaxed whitespace-pre-wrap">
+                            <p className="text-slate-600 dark:text-slate-300 text-base sm:text-lg leading-relaxed whitespace-pre-wrap">
                                 {card.description}
                             </p>
                         </section>
 
                         {card.problem_solved && card.problem_solved.trim().length > 0 && (
                             <section className="space-y-3">
-                                <h2 className="text-2xl font-bold text-slate-800 border-b pb-2 border-slate-200">
+                                <h2 className="text-2xl font-bold text-slate-800 dark:text-slate-100 border-b pb-2 border-slate-200 dark:border-slate-700">
                                     El problema
                                 </h2>
-                                <p className="text-slate-600 text-base sm:text-lg leading-relaxed whitespace-pre-wrap">
+                                <p className="text-slate-600 dark:text-slate-300 text-base sm:text-lg leading-relaxed whitespace-pre-wrap">
                                     {card.problem_solved}
                                 </p>
                             </section>
@@ -188,16 +188,16 @@ const CardDetails: React.FC = () => {
 
                         {(readmeLoading || readme || (card.architectural_doc && card.architectural_doc.trim().length > 0)) && (
                             <section className="space-y-3">
-                                <h2 className="text-2xl font-bold text-slate-800 border-b pb-2 border-slate-200">
+                                <h2 className="text-2xl font-bold text-slate-800 dark:text-slate-100 border-b pb-2 border-slate-200 dark:border-slate-700">
                                     {readmeLoading || readme ? 'Documentación del Repositorio (README)' : 'Documentación de Arquitectura'}
                                 </h2>
                                 {readmeLoading ? (
-                                    <div className="flex items-center gap-2 text-slate-500 py-4">
+                                    <div className="flex items-center gap-2 text-slate-500 dark:text-slate-400 py-4">
                                         <div className="w-5 h-5 border-2 border-blue-500 border-t-transparent rounded-full animate-spin" />
                                         Obteniendo README desde GitHub...
                                     </div>
                                 ) : (
-                                    <div className="prose max-w-none text-slate-800">
+                                    <div className="max-w-none">
                                         <MarkdownRenderer markdown={cleanedReadme || card.architectural_doc} />
                                     </div>
                                 )}
@@ -207,8 +207,8 @@ const CardDetails: React.FC = () => {
 
                     {/* Dynamic implementation content blocks */}
                     {hasDynamicContent && (
-                        <div className="bg-white rounded-3xl shadow-xl overflow-hidden p-6 sm:p-10">
-                            <h2 className="text-2xl font-bold text-slate-800 border-b pb-4 border-slate-200 mb-6">
+                        <div className="bg-white dark:bg-slate-900 rounded-3xl shadow-xl overflow-hidden p-6 sm:p-10">
+                            <h2 className="text-2xl font-bold text-slate-800 dark:text-slate-100 border-b pb-4 border-slate-200 dark:border-slate-700 mb-6">
                                 Detalles de la Implementación
                             </h2>
                             <DynamicContent blocks={blocks} />

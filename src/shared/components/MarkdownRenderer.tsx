@@ -10,6 +10,11 @@ interface MarkdownRendererProps {
   className?: string;
 }
 
+/**
+ * Renderiza markdown (GFM) con los estilos de `.markdown-body`.
+ * Los colores no se ponen aquí: salen de las variables `--md-*` de globals.css,
+ * que siguen al tema claro/oscuro del sistema.
+ */
 export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({ markdown, className = '' }) => {
   return (
     <div className={`markdown-body ${className}`}>
@@ -23,17 +28,10 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({ markdown, cl
 
             // If the code block is a mermaid diagram, avoid wrapping it in a <pre> element
             if (/language-mermaid/.test(childClass)) {
-              return <div className="my-6 overflow-x-auto">{children}</div>;
+              return <>{children}</>;
             }
 
-            return (
-              <pre
-                className="bg-slate-900 text-slate-100 p-4 rounded-xl overflow-x-auto my-4 border border-slate-800 font-mono text-sm leading-relaxed"
-                {...rest}
-              >
-                {children}
-              </pre>
-            );
+            return <pre {...rest}>{children}</pre>;
           },
           code(props) {
             const { children, className, node: _node, ...rest } = props;
@@ -45,9 +43,9 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({ markdown, cl
               return (
                 <Suspense
                   fallback={
-                    <div className="flex items-center justify-center p-8 rounded-xl bg-slate-800/10 border border-slate-800/20 animate-pulse">
-                      <div className="w-5 h-5 border-2 border-blue-400 border-t-transparent rounded-full animate-spin" />
-                      <span className="ml-3 text-sm opacity-60">Cargando motor de diagramas...</span>
+                    <div className="mermaid-loading" role="status">
+                      <span className="mermaid-spinner" aria-hidden="true" />
+                      <span>Cargando motor de diagramas...</span>
                     </div>
                   }
                 >
@@ -59,65 +57,23 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({ markdown, cl
             const isInline = !className && !String(children).endsWith('\n');
 
             if (isInline) {
-              return (
-                <code
-                  className="bg-slate-800/10 dark:bg-slate-800/40 text-purple-600 dark:text-purple-300 px-1.5 py-0.5 rounded text-sm font-mono font-medium"
-                  {...rest}
-                >
-                  {children}
-                </code>
-              );
+              return <code {...rest}>{children}</code>;
             }
 
             return (
-              <code className={`text-sm font-mono ${className || ''}`} {...rest}>
+              <code className={className || undefined} {...rest}>
                 {children}
               </code>
             );
           },
-          h1: ({ node: _node, ...props }) => (
-            <h1 className="mt-8 mb-4 font-bold text-2xl sm:text-3xl text-slate-900 dark:text-slate-100 border-b border-slate-200 dark:border-slate-800 pb-2" {...props} />
-          ),
-          h2: ({ node: _node, ...props }) => (
-            <h2 className="mt-6 mb-3 font-bold text-xl sm:text-2xl text-slate-900 dark:text-slate-100 border-b border-slate-200 dark:border-slate-800 pb-1" {...props} />
-          ),
-          h3: ({ node: _node, ...props }) => (
-            <h3 className="mt-5 mb-2 font-bold text-lg sm:text-xl text-slate-800 dark:text-slate-200" {...props} />
-          ),
-          p: ({ node: _node, ...props }) => (
-            <p className="mb-4 text-slate-700 dark:text-slate-300 leading-relaxed" {...props} />
-          ),
+          // Los enlaces del README se abren en una pestaña nueva, como hasta ahora.
           a: ({ node: _node, ...props }) => (
-            <a
-              className="text-blue-600 hover:text-blue-500 dark:text-blue-400 dark:hover:text-blue-300 underline font-medium transition-colors"
-              target="_blank"
-              rel="noopener noreferrer"
-              {...props}
-            />
-          ),
-          ul: ({ node: _node, ...props }) => (
-            <ul className="list-disc pl-5 mb-4 space-y-1.5 text-slate-700 dark:text-slate-300" {...props} />
-          ),
-          ol: ({ node: _node, ...props }) => (
-            <ol className="list-decimal pl-5 mb-4 space-y-1.5 text-slate-700 dark:text-slate-300" {...props} />
-          ),
-          li: ({ node: _node, ...props }) => <li className="pl-1" {...props} />,
-          blockquote: ({ node: _node, ...props }) => (
-            <blockquote className="border-l-4 border-blue-500 pl-4 py-2 my-4 bg-blue-50/60 dark:bg-blue-950/20 text-slate-700 dark:text-slate-300 rounded-r-lg italic" {...props} />
+            <a target="_blank" rel="noopener noreferrer" {...props} />
           ),
           table: ({ node: _node, ...props }) => (
-            <div className="overflow-x-auto my-6 border border-slate-200 dark:border-slate-800 rounded-xl">
-              <table className="w-full text-left border-collapse text-sm" {...props} />
+            <div className="markdown-table-wrapper">
+              <table {...props} />
             </div>
-          ),
-          th: ({ node: _node, ...props }) => (
-            <th className="border-b border-slate-200 dark:border-slate-800 p-3 font-semibold bg-slate-50 dark:bg-slate-800/50 text-slate-900 dark:text-slate-100" {...props} />
-          ),
-          td: ({ node: _node, ...props }) => (
-            <td className="border-b border-slate-100 dark:border-slate-800/50 p-3 text-slate-700 dark:text-slate-300" {...props} />
-          ),
-          hr: ({ node: _node, ...props }) => (
-            <hr className="border-slate-200 dark:border-slate-800 my-8" {...props} />
           ),
         }}
       >
