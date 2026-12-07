@@ -1,8 +1,13 @@
 -- =============================================================
--- Nuevos proyectos del portfolio: ids '8', '9', '10'
+-- Nuevos proyectos del portfolio: ids '8' y '10'
 --   8) Rick & Doom: Dimensión C-137  (juego web HTML autocontenido)
---   9) Quirona Comercial              (catalogo/checkout Next.js + Three.js)
 --  10) Copa Inter-Urbanizaciones      (FutsalPro: API Go + PWA React)
+--
+-- La tarjeta '9' (Quirona Comercial) se retiró de esta migración: duplicaba
+-- la tarjeta "Quirona", ya que su demo (quirona-comercial.vercel.app) redirige
+-- a https://quirona.parz7val.online, la misma web que usa la tarjeta "Quirona".
+-- La retirada en bases ya migradas la hace la migracion
+-- 20261207000002_remove_quirona_comercial_project.sql.
 --
 -- Solo filas de catálogo de proyectos: no se tocan filas de datos
 -- de otros dominios (hero_content, info_sections, certificates, etc.).
@@ -44,21 +49,6 @@ insert into public.cards (
     array['HTML5', 'Canvas 2D', 'Raycasting', 'WebAudio', 'GameDev']::text[]
   ),
   (
-    '9',
-    'Quirona Comercial',
-    'Catalogo y checkout interactivo con motor grafico WebGL 3D, estado global atomico y despacho asincrono de ordenes.',
-    'Ver más...',
-    'cards/web9.webp',
-    'https://github.com/Will855/quirona_comercial',
-    'https://quirona-comercial.vercel.app',
-    'projects-bg/bg-proyecto2.jpg',
-    9,
-    'Construir una tienda online con una experiencia de producto realista: variantes de color, carrito persistente, conversion de moneda (USD/VES) sin errores de punto flotante y confirmacion de compra sin bloquear la interfaz.',
-    'Next.js 15 con App Router separando RSC de Client Components; motor WebGL sobre Three.js puro con amortiguacion angular exponencial y limite de pixelRatio paramoviles; estado global con Zustand y persistencia controlada en LocalStorage; Route Handlers (/api/orders, /api/products, /api/exchange-rate) para el despacho asincrono de ordenes; catalogo y normalizacion de precios en la capa de servidor.',
-    'Full Stack',
-    array['Next.js 15', 'React 19', 'Three.js', 'WebGL', 'Zustand', 'Route Handlers']::text[]
-  ),
-  (
     '10',
     'Copa Inter-Urb',
     'Plataforma multi-torneo de futsal: API en Go (PostgreSQL + Redis + WebSocket) y PWA React offline-first.',
@@ -93,7 +83,6 @@ on conflict (id) do update set
 -- -------------------------------------------------------------
 insert into public.projects_meta (id, bg_image_path, code_url, demo_url, "order", updated_at) values
   ('8',  'projects-bg/bg-proyecto2.jpg', 'https://github.com/Will855/rick-doom-c137',        '/demos/rick-doom/index.html',            8,  now()),
-  ('9',  'projects-bg/bg-proyecto2.jpg', 'https://github.com/Will855/quirona_comercial',  'https://quirona-comercial.vercel.app',     9,  now()),
   ('10', 'projects-bg/bg-proyecto2.jpg', 'https://github.com/Will855/copa-urb',          '',                                    10, now())
 on conflict (id) do update set
   bg_image_path = excluded.bg_image_path,
@@ -115,13 +104,6 @@ insert into public.project_content (project_id, type, content, caption, "order")
   ('8', 'text', E'### Qué problema resuelve\n\nUn shooter retro jugable **haciendo doble clic**: no hay instalación, ni servidor, ni assets externos. El documento HTML lleva Motor, sprites, audio y HUD dentro, por lo que puede servirse desde cualquier carpeta o publicarse como GitHub Pages.\n\n### Características\n\n- Raycasting con columnas DDA y distancia de pared sombreada\n- Separación FOV de 0.66 para sensación de velocidad\n- Sprites recortados con transparencia (IA) y animación por fotogramas\n- HUD de salud, munición y Minimapa\n- Audio sintetizado con WebAudio (sin ficheros de sonido)\n- Controles de teclado y ratón, y soporte de pantalla completa', '', 1),
   ('8', 'text', E'### Arquitectura\n\n```mermaid\nflowchart TD\n  A[HTML autocontenido] --> B[Game loop requestAnimationFrame]\n  B --> C[Motor de raycasting DDA]\n  C --> D[Framebuffer canvas 2D]\n  B --> E[Input teclado y raton]\n  B --> F[Audio WebAudio]\n  E --> G[Estado del jugador]\n  G --> C\n```\n\n- **Render**: canvas 2D, un pixel por columna de pantalla, distancia calculada por DDA.\n- **Loop**: `requestAnimationFrame` con delta time para movimiento independiente del framerate.\n- **Sprites**: mapas de pixeles embebidos en el propio documento, recortados con rectangulo transparente.\n- **Audio**: osciladores y ruido generados en tiempo real con la Web Audio API.\n- **Sin dependencias**: sin CDN, sin bundler, sin paso de build.', '', 2);
 
--- --- Proyecto 9: Quirona Comercial ---
-delete from public.project_content where project_id = '9';
-insert into public.project_content (project_id, type, content, caption, "order") values
-  ('9', 'text', E'## Quirona Comercial\n\nPlataforma de **catalogo y checkout interactivo** construida sobre **Next.js 15 y React 19**, con motor grafico **WebGL en tiempo real (Three.js)**, gestion de estado atomico en memoria (**Zustand**) y canalizacion asincrona de ordenes mediante **Serverless Route Handlers**.\n\nDemo en produccion: <https://quirona-comercial.vercel.app>', '', 0),
-  ('9', 'text', E'### Qué problema resuelve\n\nUna tienda online que se siente como un producto real: el cliente puede girar el articulo en 3D, elegir variantes, anadir al carrito y cambiar de moneda (USD/VES) sin errores de punto flotante ni bloqueos de interfaz al confirmar el pedido.\n\n### Características\n\n- Vista de producto con **motor WebGL 3D** (rotacion por inercia, amortiguacion angular, restitucion suave a la pose de reposo)\n- Carrito global con Zustand y **persistencia en LocalStorage**\n- **Precios normalizados a enteros en centavos** antes de formatear\n- Selector de variantes de color y gestion de stock por variante\n- Route Handlers `/api/orders`, `/api/products` y `/api/exchange-rate`\n- Panel responsive pensado para moviles', '', 1),
-  ('9', 'text', E'### Arquitectura\n\n```mermaid\nflowchart LR\n  UI[Next.js App Router] --> RSC[Server Components]\n  UI --> CC[Client Components]\n  CC --> GL[Three.js WebGL]\n  CC --> ZS[Zustand + LocalStorage]\n  ZS -->|POST JSON| RH[Route Handlers]\n  RH --> DISP[Dispatcher de ordenes]\n  DISP --> DB[Catalogo y pedidos]\n```\n\n- **Server-first**: el catalogo y los metadatos se resuelven en servidor; la interactividad (motor 3D, drawer del carrito, selector de variantes) queda aislada en Client Components.\n- **Grafico**: Three.js puro, 60 FPS estables, `pixelRatio` limitado a 2.0 y `dispose()` explicito de geometrias, materiales y texturas al desmontar.\n- **Estado**: Zustand con persistencia controlada en LocalStorage; los calculos de conversion de moneda normalizan montos a centavos para evitar errores de coma flotante.\n- **Transacciones**: los pedidos se despachan de forma asincrona (*fire-and-forget*) tras validacion del payload en la capa de servidor.', '', 2);
-
 -- --- Proyecto 10: Copa Inter-Urb ---
 delete from public.project_content where project_id = '10';
 insert into public.project_content (project_id, type, content, caption, "order") values
@@ -133,5 +115,5 @@ insert into public.project_content (project_id, type, content, caption, "order")
 -- Verificacion (ejecutar a mano si se desea)
 -- -------------------------------------------------------------
 -- select id, title, "order" from public.cards order by "order";
--- select id, code_url, demo_url from public.projects_meta where id in ('8','9','10');
--- select project_id, type, "order" from public.project_content where project_id in ('8','9','10') order by project_id, "order";
+-- select id, code_url, demo_url from public.projects_meta where id in ('8','10');
+-- select project_id, type, "order" from public.project_content where project_id in ('8','10') order by project_id, "order";

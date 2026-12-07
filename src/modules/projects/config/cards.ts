@@ -100,17 +100,6 @@ export const cards: CardData[] = [
         order: 8,
     },
     {
-        id: "9",
-        title: "Quirona Comercial",
-        description: "Catalogo y checkout interactivo con motor grafico WebGL 3D, estado global atomico y despacho asincrono de ordenes.",
-        img: "assets/web9.webp",
-        buttonText: "Ver más...",
-        codeUrl: "https://github.com/Will855/quirona_comercial",
-        demoUrl: "https://quirona-comercial.vercel.app",
-        bgImage: "/images/bg-proyecto2.jpg",
-        order: 9,
-    },
-    {
         id: "10",
         title: "Copa Inter-Urb",
         description: "Plataforma multi-torneo de futsal: API en Go (PostgreSQL + Redis + WebSocket) y PWA React offline-first.",
