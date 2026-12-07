@@ -38,7 +38,7 @@ export const NotesPage: React.FC = () => {
           <div className="w-8 h-8 border-4 border-blue-500 border-t-transparent rounded-full animate-spin"></div>
         </div>
       ) : content ? (
-        <div className="prose prose-invert prose-blue max-w-none break-words pt-4">
+        <div className="markdown-surface-dark max-w-none break-words pt-4">
           <MarkdownRenderer markdown={content} />
         </div>
       ) : (
