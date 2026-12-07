@@ -27,6 +27,13 @@ const CUSTOM_DIAGRAM_CSS = `
     stroke: #3b82f6 !important;
     stroke-width: 1.5px !important;
   }
+  /*Etiquetas HTML dentro de <foreignObject>: heredan el color del contenedor */
+  .nodeLabel, .nodeLabel p, .nodeLabel span {
+    color: #f8fafc !important;
+  }
+  .cluster-label text, .cluster-label tspan {
+    fill: #f1f5f9 !important;
+  }
 `;
 
 const getViewBoxDimensions = (svgStr: string | null) => {
@@ -71,6 +78,11 @@ const MermaidBlock: React.FC<MermaidBlockProps> = ({ code }) => {
 
         mermaid.initialize({
           startOnLoad: false,
+          // Con mermaid 11.x, `htmlLabels: false` solo dentro de `flowchart` no basta:
+          // los nodos salen como <foreignObject> y el texto hereda el color del
+          // contenedor (contraste 1,8:1 sobre la caja #1e3a8a). Con false en la raiz
+          // los nodos se dibujan como <text> SVG y el color lo pone el tema (9,9:1).
+          htmlLabels: false,
           theme: 'base',
           themeVariables: {
             darkMode: true,
