@@ -117,7 +117,7 @@ export const cards: CardData[] = [
         img: "assets/web10.webp",
         buttonText: "Ver más...",
         codeUrl: "https://github.com/Will855/copa-urb",
-        demoUrl: "http://192.168.0.60:5173/",
+        demoUrl: "",
         bgImage: "/images/bg-proyecto2.jpg",
         order: 10,
     },

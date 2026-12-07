@@ -16,5 +16,5 @@ export const projectMetaFallback: Record<string, { codeUrl: string; demoUrl: str
   '7': { codeUrl: 'https://github.com/Will855/HeadPhones', demoUrl: 'https://will855.github.io/HeadPhones/', bgProyect: '/images/bg-proyecto1.jpg' },
   '8': { codeUrl: 'https://github.com/Will855/rick-doom-c137', demoUrl: '/demos/rick-doom/index.html', bgProyect: '/images/bg-proyecto2.jpg' },
   '9': { codeUrl: 'https://github.com/Will855/quirona_comercial', demoUrl: 'https://quirona-comercial.vercel.app', bgProyect: '/images/bg-proyecto2.jpg' },
-  '10': { codeUrl: 'https://github.com/Will855/copa-urb', demoUrl: 'http://192.168.0.60:5173/', bgProyect: '/images/bg-proyecto2.jpg' },
+  '10': { codeUrl: 'https://github.com/Will855/copa-urb', demoUrl: '', bgProyect: '/images/bg-proyecto2.jpg' },
 };

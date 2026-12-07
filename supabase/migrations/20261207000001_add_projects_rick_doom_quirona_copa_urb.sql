@@ -65,7 +65,7 @@ insert into public.cards (
     'Ver más...',
     'cards/web10.webp',
     'https://github.com/Will855/copa-urb',
-    'http://192.168.0.60:5173/',
+    '',
     'projects-bg/bg-proyecto2.jpg',
     10,
     'Gestionar copas de futsal entre urbanizaciones con una mesa tecnica que debe funcionar sin cobertura en cancha, con dos tablets operando en paralelo y sin perder eventos.',
@@ -94,7 +94,7 @@ on conflict (id) do update set
 insert into public.projects_meta (id, bg_image_path, code_url, demo_url, "order", updated_at) values
   ('8',  'projects-bg/bg-proyecto2.jpg', 'https://github.com/Will855/rick-doom-c137',        '/demos/rick-doom/index.html',            8,  now()),
   ('9',  'projects-bg/bg-proyecto2.jpg', 'https://github.com/Will855/quirona_comercial',  'https://quirona-comercial.vercel.app',     9,  now()),
-  ('10', 'projects-bg/bg-proyecto2.jpg', 'https://github.com/Will855/copa-urb',          'http://192.168.0.60:5173/',             10, now())
+  ('10', 'projects-bg/bg-proyecto2.jpg', 'https://github.com/Will855/copa-urb',          '',                                    10, now())
 on conflict (id) do update set
   bg_image_path = excluded.bg_image_path,
   code_url      = excluded.code_url,
