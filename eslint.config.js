@@ -46,4 +46,11 @@ export default [
       'react-refresh/only-export-components': 'off',
     },
   },
+  {
+    // `next.config.js` se ejecuta en Node, no en el navegador.
+    files: ['next.config.js'],
+    languageOptions: {
+      globals: globals.node,
+    },
+  },
 ]

@@ -1,9 +1,28 @@
 # Sistema Administrativo - Portfolio
 
+> **El panel de administración es otra aplicación.**
+> Este repositorio (`Portfolio_Frontend`) es **solo el sitio público** en
+> <https://parz7val.online>. La administración vive en su propia aplicación,
+> desplegada en **<https://panel.parz7val.online>** (repositorio
+> `portfolio-admin`). Las rutas `/admin/login`, `/admin/projects`, etc. **no
+> existen aquí**: hay que abrirlas en el panel, no en el sitio público.
+
+## URLs del panel
+
+| Acción | URL |
+| --- | --- |
+| Panel de administración | <https://panel.parz7val.online> |
+| Iniciar sesión | <https://panel.parz7val.online/admin/login> |
+| Proyectos | <https://panel.parz7val.online/admin/projects> |
+| Hero | <https://panel.parz7val.online/admin/hero> |
+| Certificados | <https://panel.parz7val.online/admin/certificates> |
+| Info / secciones | <https://panel.parz7val.online/admin/info> |
+| Mensajes de contacto | <https://panel.parz7val.online/admin/messages> |
+
 ## Resumen de mejoras implementadas
 
 ### 1. Sistema CRUD de Proyectos
-- **Crear, editar y eliminar** proyectos desde `/admin/projects`
+- **Crear, editar y eliminar** proyectos desde la sección *Proyectos* del panel
 - **Reordenar** proyectos con flechas arriba/abajo
 - **Upload** de imágenes de card e imágenes de fondo
 - **Vista previa** en tiempo real
@@ -15,6 +34,7 @@
 - **Captions** opcionales para imágenes y videos
 - **Vista previa** del contenido completo
 - Contenido se renderiza en la página pública del proyecto
+- Vive en el **panel** (`portfolio-admin`), no en este repositorio
 
 ### 3. Panel Admin Responsivo
 - **Sidebar colapsable** en móvil con botón hamburger
@@ -34,17 +54,17 @@ Ve a [Supabase SQL Editor](https://supabase.com) y ejecuta estos archivos en ord
 
 ### Paso 2: Configurar admin
 
-1. Crea una cuenta en `/admin/login` (modo "Registrarse")
+1. Crea una cuenta en <https://panel.parz7val.online/admin/login> (modo "Registrarse")
 2. En Supabase SQL Editor, ejecuta:
    ```sql
    INSERT INTO public.admin_emails (email) VALUES ('tu@email.com');
    ```
-3. Inicia sesión en `/admin/login`
+3. Inicia sesión en <https://panel.parz7val.online/admin/login>
 
 ### Paso 3: Gestionar proyectos
 
 #### Crear proyecto nuevo
-1. Ve a `/admin/projects`
+1. Ve a <https://panel.parz7val.online/admin/projects>
 2. Clic en **"Nuevo proyecto"**
 3. Rellena el formulario:
    - Título (requerido)
@@ -58,13 +78,13 @@ Ve a [Supabase SQL Editor](https://supabase.com) y ejecuta estos archivos en ord
 4. Clic en **"Crear proyecto"**
 
 #### Editar proyecto existente
-1. Ve a `/admin/projects`
+1. Ve a <https://panel.parz7val.online/admin/projects>
 2. Clic en **"Editar"** en cualquier card
 3. Modifica los campos
 4. Clic en **"Actualizar"**
 
 #### Eliminar proyecto
-1. Ve a `/admin/projects`
+1. Ve a <https://panel.parz7val.online/admin/projects>
 2. Clic en el ícono de **basura**
 3. Confirma con **"Sí"**
 
@@ -75,8 +95,9 @@ Ve a [Supabase SQL Editor](https://supabase.com) y ejecuta estos archivos en ord
 ### Paso 4: Agregar contenido a proyectos
 
 #### Acceder al editor
-1. Ve a `/admin/content`
-2. Selecciona un proyecto del dropdown
+1. Ve a la sección **Proyectos** del panel:
+   <https://panel.parz7val.online/admin/projects>
+2. Selecciona el proyecto cuyo contenido quieres editar
 
 #### Agregar bloques
 
@@ -122,31 +143,41 @@ Ve a [Supabase SQL Editor](https://supabase.com) y ejecuta estos archivos en ord
 
 ## Estructura de archivos
 
+El sitio público y el panel son dos repositorios distintos.
+
 ```
-portfolio/
+Portfolio_Frontend/          ← este repositorio: el sitio público
 ├── supabase/
 │   └── migrations/
 │       ├── 20250228000003_unify_projects.sql      ← Unifica cards + projects_meta
 │       ├── 20250228000004_project_content.sql     ← Tabla de contenido por proyecto
-│       └── ejemplo_contenido.sql                  ← Datos de ejemplo
+│       ├── 20261207120000_harden_admin_access.sql ← Endurece el acceso admin
+│       └── 20261208120000_require_aal2_for_writes.sql ← (OPCIONAL) Exige AAL2 para escribir
 ├── src/
-│   ├── pages/admin/
-│   │   ├── AdminLayout.tsx                        ← Layout responsivo con sidebar
-│   │   ├── AdminLogin.tsx                         ← Login con glassmorphism
-│   │   └── sections/
-│   │       ├── AdminProjects.tsx                  ← CRUD de proyectos
-│   │       ├── AdminContent.tsx                   ← Editor de contenido
-│   │       ├── AdminHero.tsx                      ← Editor de hero
-│   │       └── AdminMessages.tsx                  ← Mensajes de contacto
-│   ├── hooks/
-│   │   ├── useCards.ts                            ← Hook de proyectos (extendido)
-│   │   └── useProjectContent.ts                   ← Hook de contenido por proyecto
-│   ├── components/cards/
-│   │   └── proyectPage.tsx                        ← Página de proyecto (renderiza contenido dinámico)
-│   └── types/
-│       └── supabase.ts                            ← Tipos extendidos
+│   ├── app/
+│   │   ├── (public)/                              ← Páginas públicas prerenderizadas
+│   │   └── api/contact/route.ts                   ← Endpoint del formulario de contacto
+│   ├── modules/
+│   │   ├── contact/                               ← Formulario de contacto
+│   │   ├── projects/                              ← Proyectos y su contenido
+│   │   └── notes/                                 ← Notas desde GitHub
+│   ├── shared/
+│   │   ├── components/                            ← Markdown + Mermaid
+│   │   └── services/supabase/                     ← Cliente de Supabase (solo lectura)
+│   └── types/supabase.ts                          ← Tipos de Supabase
 ├── INSTRUCCIONES_ADMIN_CONTENIDO.md               ← Guía detallada
 └── README_SISTEMA_ADMIN.md                        ← Este archivo
+
+portfolio-admin/             ← otro repositorio: el panel de administración
+├── src/
+│   ├── pages/Login.tsx                            ← Login (Google + TOTP)
+│   ├── layout/AdminLayout.tsx                     ← Sidebar con las secciones
+│   └── modules/
+│       ├── profile/admin/                         ← Editor de hero
+│       ├── projects/admin/                        ← Proyectos, certificados y contenido
+│       ├── contact/admin/                         ← Mensajes de contacto
+│       └── core/components/admin/                 ← Dashboard
+└── src_old/                                        ← Versión Next.js anterior (no desplegada)
 ```
 
 ## Tablas de Supabase
