@@ -1,5 +1,12 @@
 # Instrucciones: Sistema de Contenido de Proyectos
 
+> **El panel de administración es otra aplicación.**
+> Este repositorio (`Portfolio_Frontend`) es **solo el sitio público** en
+> <https://parz7val.online>. La administración vive en su propia aplicación,
+> desplegada en **<https://panel.parz7val.online>** (repositorio
+> `portfolio-admin`). Las rutas `/admin/...` **no existen aquí**: hay que
+> abrirlas en el panel, no en el sitio público.
+
 ## 1. Ejecutar la migración SQL
 
 Primero, debes ejecutar la migración SQL en Supabase:
@@ -13,9 +20,9 @@ Primero, debes ejecutar la migración SQL en Supabase:
 
 ### Acceder al editor
 
-1. Ve a `/admin/login` e inicia sesión
-2. En el menú lateral, haz clic en **"Contenido"**
-3. Selecciona un proyecto del dropdown
+1. Ve a <https://panel.parz7val.online/admin/login> e inicia sesión
+2. En el menú lateral, haz clic en **"Proyectos"**
+3. Selecciona el proyecto cuyo contenido quieres editar
 
 ### Agregar contenido
 
@@ -58,13 +65,13 @@ Admin → Agregar bloques → Guardar → Supabase (project_content + Storage)
 
 ## 5. Fallback
 
-Si un proyecto NO tiene contenido en la base de datos, se mostrará el componente React hardcodeado de `src/components/demos/` (comportamiento anterior).
+Si un proyecto NO tiene contenido en la base de datos, se mostrará la ficha con los datos de respaldo del propio sitio (los hooks de `src/modules/projects/` recurren a `src/modules/projects/config/fallbacks.ts`).
 
 ## 6. Verificar que funciona
 
-### En el admin:
+### En el panel:
 
-1. Ve a `/admin/content`
+1. Ve a <https://panel.parz7val.online/admin/projects>
 2. Selecciona "E-Commerce" (proyecto 1)
 3. Agrega un bloque de texto con: `<h2>Descripción del proyecto</h2><p>Este es un e-commerce...</p>`
 4. Agrega un bloque de imagen

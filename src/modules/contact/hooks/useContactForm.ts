@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 
 import { isValidEmail, isValidPhone } from '../../../shared/utils/validation';
 
@@ -20,6 +20,14 @@ export const useContactForm = () => {
   const [error, setError] = useState('');
   const [responseMessage, setResponseMessage] = useState('');
   const [fieldErrors, setFieldErrors] = useState<{ [key in keyof ContactFormData]?: boolean }>({});
+
+  /**
+   * Campo trampa (honeypot). Los robots rellenan los campos ocultos; una
+   * persona no lo ve. El input es **no controlado** a proposito: asi se
+   * envia tal cual lo haya escrito el bot en el DOM, sin que React lo
+   * sobrescriba al re-renderizar.
+   */
+  const honeypotRef = useRef<HTMLInputElement>(null);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
@@ -73,6 +81,8 @@ export const useContactForm = () => {
           email: formData.email.trim(),
           phone: formData.phone.trim() || null,
           message: formData.message.trim(),
+          // Campo trampa: llega vacio cuando lo envia una persona.
+          website: honeypotRef.current?.value ?? '',
         }),
       });
 
@@ -92,5 +102,5 @@ export const useContactForm = () => {
     }
   };
 
-  return { formData, isSubmitting, error, responseMessage, fieldErrors, handleChange, handleSubmit };
+  return { formData, isSubmitting, error, responseMessage, fieldErrors, handleChange, handleSubmit, honeypotRef };
 };

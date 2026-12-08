@@ -34,7 +34,7 @@ export const ContactForm: React.FC = () => {
     { name: 'github', icon: 'logo-github', url: SOCIAL_LINKS.github, hoverColor: 'hover:text-gray-400', ariaLabel: 'Ver perfil de GitHub' }
   ];
 
-  const { formData, isSubmitting, error, responseMessage, fieldErrors, handleChange, handleSubmit } = useContactForm();
+  const { formData, isSubmitting, error, responseMessage, fieldErrors, handleChange, handleSubmit, honeypotRef } = useContactForm();
 
   const formRef = useRef<HTMLFormElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
@@ -87,6 +87,24 @@ export const ContactForm: React.FC = () => {
           </h2>
 
           <div className="space-y-5">
+            {/*
+              Campo trampa (honeypot). Los bots rellenan los campos ocultos;
+              las personas no. Se manda fuera de la vista con `sr-only` para
+              que no moleste ni al lector de pantalla.
+            */}
+            <div className="sr-only" aria-hidden="true">
+              <label htmlFor="website">No rellenes este campo</label>
+              <input
+                ref={honeypotRef}
+                id="website"
+                name="website"
+                type="text"
+                tabIndex={-1}
+                autoComplete="off"
+                defaultValue=""
+              />
+            </div>
+
             <Input
               label="Nombre"
               name="name"

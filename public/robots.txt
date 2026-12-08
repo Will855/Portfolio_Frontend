@@ -1,0 +1,14 @@
+# robots.txt del sitio publico (https://parz7val.online)
+#
+# El sitio es publico y se quiere indexar: las paginas de proyectos y las
+# notas son el contenido principal. La API de contacto y las rutas internas
+# de Next.js no aportan nada al indice y se dejan fuera.
+
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /_next/
+
+# La demo de Rick & Doom se abre en una pestana aparte desde la ficha del
+# proyecto; no hace falta indexarla por separado.
+Disallow: /demos/
