@@ -53,4 +53,11 @@ export default [
       globals: globals.node,
     },
   },
+  {
+    // Los scripts de `scripts/` se ejecutan en Node, no en el navegador.
+    files: ['scripts/**/*.mjs', 'scripts/**/*.js'],
+    languageOptions: {
+      globals: globals.node,
+    },
+  },
 ]

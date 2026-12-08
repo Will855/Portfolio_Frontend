@@ -6,6 +6,7 @@ import { useAppDataReady } from '../../core/hooks/useAppDataReady';
 import { LoadingScreen } from '../../core/components/LoadingScreen';
 import NavMenu from '../../core/components/navbar/navMenu';
 import DockMobileNav from '../../core/components/navbar/DockMobileNav';
+import ReceptionistWidget from '../../modules/receptionist/components/ReceptionistWidget';
 
 const BackgroundStars = dynamic(() => import('../../core/components/StarsBackground'), { ssr: false });
 
@@ -36,6 +37,7 @@ export default function PublicLayout({
       <main>
         {children}
       </main>
+      <ReceptionistWidget />
     </>
   );
 }
