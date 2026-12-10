@@ -100,6 +100,13 @@ const nextConfig = {
   // desde el movil). Next.js 16 bloquea por defecto los recursos de dev
   // cross-origin y la pagina se queda en "Cargando..." sin esto.
   allowedDevOrigins: ['127.0.0.1', 'localhost', '192.168.0.60'],
+  // El recepcionista (`/api/chat`) lee su conocimiento de un archivo de
+  // texto versionado en el repo. El trazado de ficheros lo detecta por
+  // analisis estatico, pero se incluye de forma explicita para que el
+  // archivo viaje siempre dentro de la funcion de servidor.
+  outputFileTracingIncludes: {
+    '/api/chat': ['./src/modules/receptionist/knowledge.md'],
+  },
   async headers() {
     return [
       {
