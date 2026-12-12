@@ -40,7 +40,7 @@ const Home = () => {
                 <Glitch title={hero.title} subtitle={hero.subtitle} />
                 <HeroCTA />
             </section>
-            <GithubActivity username="Will855" />
+            <GithubActivity username="parz7val" />
 
             <section
                 ref={infoRef}

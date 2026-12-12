@@ -25,7 +25,7 @@ export const ContactForm: React.FC = () => {
   const SOCIAL_LINKS = {
     whatsapp: settings.socialMedia?.whatsapp?.url || 'https://wa.me/+584265940917',
     instagram: 'https://www.instagram.com/techno__monster/',
-    github: settings.socialMedia?.github?.url || 'https://github.com/Will855'
+    github: settings.socialMedia?.github?.url || 'https://github.com/parz7val'
   };
 
   const SOCIAL_ITEMS: SocialLink[] = [

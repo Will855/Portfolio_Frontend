@@ -15,7 +15,7 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   email: 'Wilmer@parz7val.online',
   phone: '+58 4265940917',
   socialMedia: {
-    github: { url: 'https://github.com/Will855' },
+    github: { url: 'https://github.com/parz7val' },
     linkedin: { url: 'https://www.linkedin.com/in/wilmer-lynch' },
     whatsapp: { url: 'https://wa.me/584265940917?text=Hola%20Wilmer,%20quiero%20trabajar%20contigo' }
   }

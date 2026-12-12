@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 
-const GITHUB_OWNER = 'Will855';
+const GITHUB_OWNER = 'parz7val';
 const REPO_NAME = 'knowledge-base'; // Podemos cambiar esto si le pone otro nombre
 
 export interface GithubNode {
