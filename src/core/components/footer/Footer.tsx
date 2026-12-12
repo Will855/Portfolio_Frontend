@@ -19,7 +19,7 @@ const Footer: React.FC = () => {
     phone: settings.phone,
     socialMedia: {
       github: {
-        url: settings.socialMedia?.github?.url || 'https://github.com/Will855',
+        url: settings.socialMedia?.github?.url || 'https://github.com/parz7val',
         label: 'GitHub',
         iconName: 'logo-github'
       },
